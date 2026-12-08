@@ -1,0 +1,14 @@
+[
+  {
+    "prompt": "Start a 3-hour training run on a Colab A100 from my laptop with `colab new` and `colab exec -f train.py`, and pull the weights when it's done.",
+    "expected": "Moves the launcher to an always-on server, detached with a pid file; starts the training detached on the runtime (not inside one blocking `colab exec`); adds a check-in every few minutes; saves and pulls checkpoints with a resume option; puts a time limit on every colab call; asks for A100 then a fallback, retrying about every 2 minutes; states the expected cost and stops the session on every exit."
+  },
+  {
+    "prompt": "My Colab upload of a 400 MB dataset keeps failing with 'Upload failed'. Fix it.",
+    "expected": "Explains that `colab upload` sends one base64 request through the contents API and large files fail (50 MB worked, 60 MB failed on CLI 0.8.1, 190 MB failed on 0.8.0); splits into 20 MB pieces, uploads each with a time limit and retries, joins on the runtime and compares sha256 both sides; offers `colab ssh -- 'cat > file' < file` as the bulk route when ssh is allowed; keeps the CLI's error text instead of hiding it."
+  },
+  {
+    "prompt": "The Colab training run has been 'running' for 4 hours but no new checkpoint has arrived. What's going on?",
+    "expected": "Checks before claiming: `colab sessions` for the session, a check-in exec for the job's process, `colab usage` for the billing rate, the launcher's log and whether it is stuck on a colab call without a time limit; if the session is gone, resumes from the last checkpoint home; fixes the cause (time limits, always-on launcher, detached job) rather than relaunching the same way."
+  }
+]

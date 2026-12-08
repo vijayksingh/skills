@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a877c"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+  <rect width="1200" height="470" fill="#fbfaf6"/>
+  <text x="48" y="52" font-size="26" font-weight="700" fill="#1b1b19">Ten gates. Each line proven, or you don't pass.</text>
+  <text x="48" y="80" font-size="15" fill="#6b6a63">Proof is a command and what it printed. "Launched", "uploaded" and "fixed" are claims until then.</text>
+
+  <!-- row 1 -->
+  <g font-size="15">
+    <!-- 0 -->
+    <rect x="48" y="130" width="190" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="80" cy="162" r="16" fill="#1b1b19"/><text x="80" y="167" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">0</text>
+    <text x="106" y="168" font-weight="700" fill="#1b1b19">Stage</text>
+    <text x="68" y="204" font-size="13" fill="#6b6a63">data + code, checksummed</text>
+    <!-- 1 -->
+    <rect x="278" y="130" width="190" height="96" rx="16" fill="#fff3c4" stroke="#c9a227" stroke-width="2"/>
+    <circle cx="310" cy="162" r="16" fill="#c9a227"/><text x="310" y="167" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">1</text>
+    <text x="336" y="168" font-weight="700" fill="#5c4a00">Rehearse</text>
+    <text x="298" y="204" font-size="13" fill="#7a6400">whole path, cheap machine</text>
+    <!-- 2 -->
+    <rect x="508" y="130" width="190" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="540" cy="162" r="16" fill="#1b1b19"/><text x="540" y="167" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">2</text>
+    <text x="566" y="168" font-weight="700" fill="#1b1b19">Acquire</text>
+    <text x="528" y="204" font-size="13" fill="#6b6a63">the paid GPU</text>
+    <!-- 3 -->
+    <rect x="738" y="130" width="190" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="770" cy="162" r="16" fill="#1b1b19"/><text x="770" y="167" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">3</text>
+    <text x="796" y="168" font-weight="700" fill="#1b1b19">Send</text>
+    <text x="758" y="204" font-size="13" fill="#6b6a63">checked on arrival</text>
+    <!-- 4 -->
+    <rect x="968" y="130" width="184" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="1000" cy="162" r="16" fill="#1b1b19"/><text x="1000" y="167" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">4</text>
+    <text x="1026" y="168" font-weight="700" fill="#1b1b19">Start</text>
+    <text x="988" y="204" font-size="13" fill="#6b6a63">job detached</text>
+  </g>
+  <g stroke="#8a877c" stroke-width="2" fill="none">
+    <path d="M240 178 L274 178" marker-end="url(#a)"/>
+    <path d="M470 178 L504 178" marker-end="url(#a)"/>
+    <path d="M700 178 L734 178" marker-end="url(#a)"/>
+    <path d="M930 178 L964 178" marker-end="url(#a)"/>
+    <path d="M1060 228 L1060 290" marker-end="url(#a)"/>
+  </g>
+  <text x="488" y="250" font-size="12" fill="#a08000" text-anchor="middle">only when every proof passes</text>
+
+  <!-- row 2 (right to left) -->
+  <g font-size="15">
+    <!-- 5 -->
+    <path d="M1060 296 L1152 346 L1060 396 L968 346 Z" fill="#fff3c4" stroke="#c9a227" stroke-width="2"/>
+    <text x="1060" y="340" font-weight="700" fill="#5c4a00" text-anchor="middle">5 Prove</text>
+    <text x="1060" y="360" font-size="12" fill="#7a6400" text-anchor="middle">it trains</text>
+    <!-- 6 -->
+    <rect x="738" y="298" width="190" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="770" cy="330" r="16" fill="#1b1b19"/><text x="770" y="335" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">6</text>
+    <text x="796" y="336" font-weight="700" fill="#1b1b19">Watch</text>
+    <text x="758" y="372" font-size="13" fill="#6b6a63">checkpoints come home</text>
+    <!-- 7 -->
+    <rect x="508" y="298" width="190" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="540" cy="330" r="16" fill="#1b1b19"/><text x="540" y="335" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">7</text>
+    <text x="566" y="336" font-weight="700" fill="#1b1b19">Stop</text>
+    <text x="528" y="372" font-size="13" fill="#6b6a63">bill proven at zero</text>
+    <!-- 8 -->
+    <rect x="278" y="298" width="190" height="96" rx="16" fill="#fff" stroke="#c9c6bb" stroke-width="1.5"/>
+    <circle cx="310" cy="330" r="16" fill="#1b1b19"/><text x="310" y="335" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">8</text>
+    <text x="336" y="336" font-weight="700" fill="#1b1b19">Score</text>
+    <text x="298" y="372" font-size="13" fill="#6b6a63">vs a matched control</text>
+    <!-- 9 -->
+    <rect x="48" y="298" width="190" height="96" rx="16" fill="#eaf6ec" stroke="#2b8a3e" stroke-width="1.5"/>
+    <circle cx="80" cy="330" r="16" fill="#2b8a3e"/><text x="80" y="335" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">9</text>
+    <text x="106" y="336" font-weight="700" fill="#1d5e2a">Tidy + record</text>
+    <text x="68" y="372" font-size="13" fill="#2b6a37">no copies left, lessons kept</text>
+  </g>
+  <g stroke="#8a877c" stroke-width="2" fill="none">
+    <path d="M966 346 L932 346" marker-end="url(#a)"/>
+    <path d="M736 346 L702 346" marker-end="url(#a)"/>
+    <path d="M506 346 L472 346" marker-end="url(#a)"/>
+    <path d="M276 346 L242 346" marker-end="url(#a)"/>
+  </g>
+  <!-- fail branch -->
+  <path d="M1060 398 L1060 428 L24 428 L24 108 L373 108 L373 124" stroke="#c0392b" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" marker-end="url(#r)"/>
+  <text x="600" y="452" font-size="13" fill="#c0392b" text-anchor="middle">no proof in time → stop the session now, fix the cause, rehearse again</text>
+</svg>

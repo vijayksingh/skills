@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b4a8c"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b8a3e"/></marker>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#e3e0d6"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="#fbfaf6"/>
+  <rect width="1200" height="560" fill="url(#dots)"/>
+  <text x="48" y="58" font-size="26" font-weight="700" fill="#1b1b19">The shape of a run that doesn't die</text>
+  <text x="48" y="86" font-size="15" fill="#6b6a63">The launcher lives on a server that never sleeps. The job lives on the GPU, detached. Everything between them is checked.</text>
+
+  <!-- server -->
+  <rect x="48" y="120" width="420" height="330" rx="18" fill="#ffffff" stroke="#1b1b19" stroke-width="2"/>
+  <rect x="48" y="120" width="420" height="52" rx="18" fill="#1b1b19"/>
+  <rect x="48" y="150" width="420" height="22" fill="#1b1b19"/>
+  <text x="72" y="153" font-size="17" font-weight="700" fill="#fbfaf6">Always-on server</text>
+  <text x="444" y="153" font-size="13" fill="#c9c6bb" text-anchor="end">your server</text>
+  <g font-size="14" fill="#1b1b19">
+    <text x="72" y="208">●  launcher, detached · pid file · log · exit marker</text>
+    <text x="72" y="240">●  every colab call has a time limit</text>
+    <text x="72" y="272">●  data staged once, every file checksummed</text>
+    <text x="72" y="304">●  stops by pid, never by pattern</text>
+    <text x="72" y="336">●  balance floor · time cap · stop on any exit</text>
+    <text x="72" y="368">●  checkpoints land here, ready to resume</text>
+  </g>
+  <rect x="72" y="392" width="372" height="38" rx="10" fill="#fff3c4" stroke="#c9a227"/>
+  <text x="258" y="416" font-size="14" fill="#5c4a00" text-anchor="middle">rehearsed first on a cheap CPU runtime</text>
+
+  <!-- gpu -->
+  <rect x="732" y="120" width="420" height="330" rx="18" fill="#ffffff" stroke="#3b4a8c" stroke-width="2"/>
+  <rect x="732" y="120" width="420" height="52" rx="18" fill="#3b4a8c"/>
+  <rect x="732" y="150" width="420" height="22" fill="#3b4a8c"/>
+  <text x="756" y="153" font-size="17" font-weight="700" fill="#ffffff">Colab GPU session</text>
+  <text x="1128" y="153" font-size="13" fill="#c8cdf0" text-anchor="end">A100 → L4</text>
+  <g font-size="14" fill="#1b1b19">
+    <text x="756" y="208">●  data joined and checked (sha256)</text>
+    <text x="756" y="240">●  job started detached (nohup, own session)</text>
+    <text x="756" y="272">●  kernel kept busy while data arrives</text>
+    <text x="756" y="304">●  checkpoint every ~10 minutes</text>
+    <text x="756" y="336">●  one session per run</text>
+  </g>
+  <rect x="756" y="360" width="372" height="70" rx="10" fill="#eef1ff" stroke="#3b4a8c"/>
+  <text x="942" y="388" font-size="14" fill="#26306b" text-anchor="middle" font-weight="600">"training" only with proof:</text>
+  <text x="942" y="412" font-size="14" fill="#26306b" text-anchor="middle">GPU busy · step moving · checkpoint home</text>
+
+  <!-- arrows -->
+  <g font-size="13" fill="#3b4a8c">
+    <path d="M470 196 L728 196" stroke="#3b4a8c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="599" y="186" text-anchor="middle">ask for a GPU every 2 min (90 s each)</text>
+    <path d="M470 254 L728 254" stroke="#3b4a8c" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="599" y="244" text-anchor="middle">data: one ssh stream (pieces as fallback)</text>
+    <path d="M470 312 L728 312" stroke="#3b4a8c" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="6 5"/>
+    <text x="599" y="302" text-anchor="middle">check-in every 5 min (keeps it alive)</text>
+    <path d="M728 370 L470 370" stroke="#2b8a3e" stroke-width="2" fill="none" marker-end="url(#g)"/>
+    <text x="599" y="360" text-anchor="middle" fill="#2b8a3e">checkpoints come home</text>
+    <path d="M470 422 L728 422" stroke="#c0392b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="599" y="412" text-anchor="middle" fill="#c0392b">stop · then prove the bill stopped</text>
+  </g>
+
+  <!-- laptop -->
+  <rect x="48" y="478" width="420" height="52" rx="14" fill="#f2f0e9" stroke="#b9b6aa" stroke-dasharray="5 4"/>
+  <text x="72" y="510" font-size="14" fill="#6b6a63">💻 Laptop: starts it, watches the log, pulls results. It may sleep.</text>
+  <text x="1152" y="512" font-size="13" fill="#9a988f" text-anchor="end">colab-gpu-runs · skills.sh</text>
+</svg>
