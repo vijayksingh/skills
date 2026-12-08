@@ -74,6 +74,8 @@ So:
   the runtime (`kit/harvest-example.sh state|list|ack`) keeps each call one short line.
 - **The kernel runs exactly one thing: the keepalive cell**, for the whole job, writing a heartbeat file every 2 s.
   The check-in reads the file's age over ssh and starts a new cell only when it is stale. Nothing else ever queues.
+- A runtime takes **one `colab ssh` at a time**. A call made just after another can get HTTP 429 while the last one
+  lets go: every ssh call in the kit goes through `_ssh`, which retries a 429 up to five times, 5 s apart.
 - `colab ssh` needs `~/.ssh/id_ed25519` or `id_ecdsa` on the launching box. Pass `< /dev/null` and redirect stdout to
   a file. Never pipe the payload into anything on the remote side but stdout (`tar ... | tee f | sha256sum` sent the
   archive into the checksum and 0 bytes home).

@@ -27,7 +27,7 @@ colab_acquire() {
       if cl "${REQ_SEC:-90}" new -s "$_n" --gpu "$_g" >/dev/null 2>&1 && colab_has "$_n"; then echo "$_g"; return 0; fi
     done
     echo "$(date -u +%H:%M) none of [$_gpus] free (try $_i/$_tries)" >&2
-    sleep "$_wait"
+    sleep "$_wait" & wait $!   # a wait, so a stop's trap runs at once instead of after the sleep
   done
   return 2
 }
@@ -40,7 +40,18 @@ colab_acquire() {
 # runs the keepalive cell that keeps the session alive; the old exec routes stay as the fallback when ssh is refused.
 
 # colab_sh NAME SECONDS 'shell line'   one remote shell line over ssh, with a time limit; its stdout comes back as-is
-colab_sh() { perl -e 'alarm shift; exec @ARGV' "$2" "$C" ssh -s "$1" -- "$3" < /dev/null; }
+# A runtime takes one `colab ssh` at a time: a call made just after another can get HTTP 429 while the last one lets go
+# (2026-12-08: a checkpoint push came back empty twice in 4 s, and one pull failed mid-run). _ssh retries those.
+_ssh() {   # _ssh NAME SECONDS STDIN_FILE 'line'   stdout as-is; up to 6 tries, 5 s apart, when the runtime says 429
+  _e=$(mktemp); _k=0
+  while :; do
+    perl -e 'alarm shift; exec @ARGV' "$2" "$C" ssh -s "$1" -- "$4" < "$3" 2> "$_e"; _rc=$?
+    grep -q "429" "$_e" && [ "$_k" -lt 5 ] || break
+    _k=$((_k + 1)); sleep 5
+  done
+  rm -f "$_e"; return $_rc
+}
+colab_sh() { _ssh "$1" "$2" /dev/null "$3"; }
 
 # colab_ssh_ok NAME   true when ssh works on this runtime (some runtimes answered 403)
 colab_ssh_ok() { [ "$(colab_sh "$1" 60 'echo ssh-ok' 2>/dev/null | tr -d '\r')" = ssh-ok ]; }
@@ -48,7 +59,7 @@ colab_ssh_ok() { [ "$(colab_sh "$1" 60 'echo ssh-ok' 2>/dev/null | tr -d '\r')" 
 # colab_push NAME LOCAL REMOTE   one stream over ssh, checksum compared on both sides
 colab_push() {
   _want=$(_sha "$2")
-  _got=$(perl -e 'alarm shift; exec @ARGV' 1800 "$C" ssh -s "$1" -- "mkdir -p \"\$(dirname '$3')\" && cat > '$3' && sha256sum '$3' | cut -c1-64" < "$2" 2>/dev/null | tr -d '\r')
+  _got=$(_ssh "$1" 1800 "$2" "mkdir -p \"\$(dirname '$3')\" && cat > '$3' && sha256sum '$3' | cut -c1-64" | tr -d '\r')
   [ "$_got" = "$_want" ] || { echo "push of $2 differs: '$_got' != $_want"; return 7; }
 }
 
@@ -56,7 +67,7 @@ colab_push() {
 # streams one tar.gz over ssh and checks it against a checksum taken on the runtime
 colab_pull() {
   _id=$(date +%s)$$
-  perl -e 'alarm shift; exec @ARGV' 1800 "$C" ssh -s "$1" -- "cd /content/w && tar -czf /tmp/pull-$_id.tgz $2 && sha256sum /tmp/pull-$_id.tgz | cut -c1-64 > /tmp/pull-$_id.sha && cat /tmp/pull-$_id.tgz" < /dev/null > "$3" 2>/dev/null || return 6
+  _ssh "$1" 1800 /dev/null "cd /content/w && tar -czf /tmp/pull-$_id.tgz $2 && sha256sum /tmp/pull-$_id.tgz | cut -c1-64 > /tmp/pull-$_id.sha && cat /tmp/pull-$_id.tgz" > "$3" || return 6
   _w=$(colab_sh "$1" 60 "cat /tmp/pull-$_id.sha; rm -f /tmp/pull-$_id.*" | tr -d '\r')
   [ "$(_sha "$3")" = "$_w" ] || { echo "pull differs: $(_sha "$3") != '$_w'"; return 7; }
 }
@@ -109,5 +120,7 @@ colab_keep_stop() {
 colab_stop_trap() {
   _stop_name="$1"; _stopped=0
   trap '[ "$_stopped" -eq 0 ] && { _stopped=1; [ -n "${KEEP_PID:-}" ] && kill "$KEEP_PID" 2>/dev/null; cl 120 stop -s "$_stop_name" >/dev/null 2>&1; echo "stopped $_stop_name; balance $(colab_balance)"; }' EXIT
-  trap 'exit 143' INT TERM
+  # and its children: the GPU-asking loop runs in a $(...) subshell that a TERM to the script never reaches, so a stopped
+  # launcher kept asking for an L4 (2026-12-08). pkill -P matches by parent pid, never by a pattern
+  trap 'pkill -TERM -P $$ 2>/dev/null; exit 143' INT TERM
 }
