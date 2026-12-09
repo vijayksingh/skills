@@ -116,6 +116,14 @@ Record each launcher's pid; stop its whole process tree by that pid. Never `pkil
 matches the shell that carries it.
 *Failure prevented:* a restart script found launchers by part of their command line, and killed its own SSH session.
 
+### 8b. A shared box gets a memory budget, not a promise
+Every heavy job on a shared server runs through `kit/heavy.sh`, inside one user slice (`gw-heavy.slice`) whose total
+memory is capped (`HEAVY_BUDGET`, default 8G, no swap; set at runtime only): a job that outgrows it is killed on its own
+and the box carries on. Measure one process first and give `--mem` per job as well.
+*Failure prevented (2026-12-08):* seven model processes (1.5 GB each, measured afterwards) plus a build took a 16 GB
+server into swap for 2.5 hours; another project's launchers on it could not check in, so one of its Colab runtimes was
+reclaimed as idle and an upload failed. Proved: a 600 MB job in a 300 MB budget was killed alone (exit 137).
+
 ### 9. Money: floors, caps, and proof of zero
 Before starting: read the balance (`colab usage`), refuse below a start floor. While running: stop below a stop floor
 and at a hard time cap. On every exit (`trap ... EXIT INT TERM`): `colab stop`. After: confirm `colab sessions` has none
@@ -187,12 +195,14 @@ by another model. A tool that says "done", "resumed", "improved" or "alive" has 
 ## The kit
 
 - `kit/colab-lib.sh`: shell functions for the rules: `cl` (timed call), `colab_balance`, `colab_acquire`
-  (rule 3), `colab_sh` / `colab_push` / `colab_pull` / `colab_ssh_ok` (rule 4, ssh), `colab_put` + `colab_join` and
-  `colab_keep_start` / `colab_keep_stop` (the upload fallback), `colab_stop_trap` (rule 9; INT and TERM exit).
+  (rule 3), `colab_sh` / `colab_push` / `colab_pull` / `colab_ssh_ok` (rule 4, ssh), `colab_keepalive_start` (the one
+  kernel cell, confirmed by its heartbeat), `colab_put` + `colab_join` and `colab_keep_start` / `colab_keep_stop` (the
+  upload fallback), `colab_stop_trap` (rule 9; INT and TERM exit).
 - `kit/detach.py`: run with `colab exec -f` to start the job detached (rule 5).
 - `kit/checkin.py`: the check-in (rule 5).
 - `kit/keepalive.py`: the one kernel cell that keeps the session alive, with a heartbeat file (`BEAT`), ending early
   when a stop file appears (rule 4).
+- `kit/heavy.sh`: runs a heavy job on a shared box inside a memory budget (rule 8b).
 - `kit/hold.sh`: holds a runtime after training, with a hard deadline and the check-in (rule 11).
 - `kit/exp.sh`: starts one quick experiment, detached, on a held runtime (rule 11).
 - `kit/harvest-example.sh`: the runtime side of the ssh check-in (`state`, `list`, `ack`), for jobs that write many

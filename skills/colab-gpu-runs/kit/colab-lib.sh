@@ -102,6 +102,27 @@ colab_join() {
 # colab_send NAME LOCAL_FILE REMOTE_PATH [PIECE=20m]   put, then join and check. Not while keepalive runs.
 colab_send() { colab_put "$@" && colab_join "$1" "$3" "$(_sha "$2")"; }
 
+# colab_keepalive_start NAME KIT_DIR SECONDS LOG   the one kernel cell that keeps a session alive (rule 4), started only
+# once the kernel answers and confirmed by its heartbeat file within 90 s; up to 3 tries. Sets KEEP_PID. (2026-12-09: on
+# fresh runtimes the first cell, started the moment ssh answered, died with "Connection was lost" while the kernel was
+# still being created; the launchers only noticed at the next check-in.)
+colab_keepalive_start() {
+  _n="$1"; _kit="$2"; _sec="$3"; _log="$4"; _r=$(mktemp); echo "print('ready')" > "$_r"
+  for _k in 1 2 3; do
+    _i=0; while [ "$_i" -lt 6 ]; do cl 120 exec -s "$_n" -f "$_r" --timeout 90 2>/dev/null | grep -q "^ready" && break; _i=$((_i + 1)); sleep 10; done
+    colab_sh "$_n" 30 "rm -f /content/keepalive.beat" > /dev/null
+    perl -e 'alarm shift; exec @ARGV' $(( _sec + 600 )) "$C" exec -s "$_n" -f "$_kit/keepalive.py" --env KEEP="$_sec" \
+      --env BEAT=/content/keepalive.beat --timeout 120 >> "$_log" 2>&1 &
+    KEEP_PID=$!
+    _w=0; while [ "$_w" -lt 9 ]; do sleep 10; _w=$((_w + 1))
+      [ "$(colab_sh "$_n" 30 'test -f /content/keepalive.beat && echo beat' | tr -d '\r')" = beat ] && { rm -f "$_r"; return 0; }
+      kill -0 "$KEEP_PID" 2>/dev/null || break
+    done
+    kill "$KEEP_PID" 2>/dev/null; echo "keepalive did not start (try $_k); see $_log" >&2
+  done
+  rm -f "$_r"; return 1
+}
+
 # colab_keep_start NAME KIT_DIR LOG   keepalive on the kernel while files go up; sets KEEP_PID (the CLI's own pid).
 colab_keep_start() {
   perl -e 'alarm shift; exec @ARGV' 3000 "$C" exec -s "$1" -f "$2/keepalive.py" --env KEEP=2700 --timeout 120 > "$3" 2>&1 &
