@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lesson-audit demo</title>
+<link rel="stylesheet" href="../_shared/demo.css">
+<style>
+  .stage { display: grid; grid-template-columns: 330px 1fr; grid-template-rows: auto 1fr; gap: var(--s5); }
+  .phases { grid-column: 1 / -1; display: flex; gap: var(--s2); }
+  .phase { height: 30px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 999px; font-size: var(--t-xs); color: var(--ink-3); border: 1px solid var(--rule); background: var(--surface); }
+  .phase i { width: 7px; height: 7px; border-radius: 50%; background: var(--rule-strong); }
+  .phase.on { color: var(--ink); border-color: var(--ink); }
+  .phase.on i { background: var(--signal); }
+  .phase.done { color: var(--ink-2); }
+  .phase.done i { background: var(--ink); }
+
+  .left { display: grid; grid-template-rows: auto 1fr auto; gap: var(--s4); }
+  .pp { padding: var(--s4) var(--s5); display: grid; gap: 10px; }
+  .pp .r { display: flex; justify-content: space-between; align-items: center; font-size: 14px; white-space: nowrap; }
+  .pp .r span:first-child { color: var(--ink-2); }
+  .verdict { padding: var(--s5); display: grid; gap: 6px; }
+  .verdict .total { font-family: var(--mono); font-size: 44px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .verdict .total small { font-size: var(--t-md); color: var(--ink-3); font-weight: 400; }
+  .verdict .word { font-size: var(--t-lg); font-weight: 700; letter-spacing: 0.04em; }
+  .verdict p { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
+
+  .scores { padding: var(--s4) var(--s5); display: grid; align-content: start; gap: 2px; }
+  .scores .tier { font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 0 4px; }
+  .d { display: grid; grid-template-columns: 220px 146px 1fr; align-items: center; gap: var(--s4); height: 34px; }
+  .d .name { font-size: var(--t-sm); }
+  .d .name b { font-family: var(--mono); font-weight: 600; color: var(--ink-3); margin-right: 6px; font-size: var(--t-xs); }
+  .pips { position: relative; display: flex; gap: 5px; }
+  .pip { width: 24px; height: 12px; border-radius: 3px; background: var(--sunken); }
+  .pip.f { background: var(--ink); }
+  .pip.cap { background: repeating-linear-gradient(135deg, var(--bad-soft) 0 3px, transparent 3px 6px); outline: 1px solid var(--bad-soft); }
+  .ev { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev.capped { color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="bar"><span><b>lesson-audit</b> &nbsp;·&nbsp; auditing <span class="mono">bfs/sc-3/QueueExplorer.tsx</span></span><span>example report</span></div>
+  <div class="stage">
+    <div class="phases" id="phases"></div>
+    <div class="left">
+      <div class="card pp" id="pp"><span class="label">pedagogical principles</span></div>
+      <div></div>
+      <div class="card verdict">
+        <span class="label">total, D1–D10</span>
+        <div class="total"><span id="total">0</span><small> / 50</small></div>
+        <div class="word" id="word">&nbsp;</div>
+        <p>SHIP 40+ · ITERATE 30–39 · RETHINK below 30</p>
+      </div>
+    </div>
+    <div class="card scores" id="scores"></div>
+  </div>
+</div>
+<script type="module">
+import { play, seg, ease } from "../_shared/demo.js";
+
+const phases = ["Explore the code", "Anti-pattern sweep", "Principles PP1–PP5", "Classify", "Score D1–D10", "Verdict"];
+const phaseAt = [0, 700, 1400, 2900, 3300, 7400];
+const phEl = document.getElementById("phases");
+phEl.innerHTML = phases.map((p) => `<span class="phase"><i></i>${p}</span>`).join("");
+
+const pp = [["PP1 Need before tool", false], ["PP2 Construction over recognition", false], ["PP3 Prediction before observation", true], ["PP4 Tight cause and effect", true], ["PP5 Puzzle, then revelation", true]];
+const ppEl = document.getElementById("pp");
+ppEl.insertAdjacentHTML("beforeend", pp.map(([n]) => `<div class="r"><span>${n}</span><span class="tag">…</span></div>`).join(""));
+const ppRows = [...ppEl.querySelectorAll(".r")];
+
+// [id, name, score, evidence, cap reason]
+const dims = [
+  ["Pedagogical"],
+  ["D1", "Interaction depth", 2, "PP2 fails, so D1 is capped at 2: learner only taps Next", 2],
+  ["D2", "Misconception targeting", 3, "M-4 trap shown, but the wrong model never fails"],
+  ["D3", "Premature insight", 2, "PP1 fails, so D3 is capped at 2: FIFO told up front", 2],
+  ["D4", "Code bridge", 4, "active line follows each enqueue and dequeue"],
+  ["Technical"],
+  ["D5", "Animation language", 4, "spring presets used consistently"],
+  ["D6", "Completion beat", 3, "colour change and check mark"],
+  ["D7", "Accessibility", 3, "aria labels and 44px targets, no keyboard path"],
+  ["Polish"],
+  ["D8", "Narrative flow", 3, "follows sc-2, no hand-off to sc-4"],
+  ["D9", "Delight", 3, "one moment when the queue drains"],
+  ["D10", "Redundancy", 4, "does not repeat sc-2"],
+];
+const scEl = document.getElementById("scores");
+scEl.innerHTML = dims.map((d) => d.length === 1
+  ? `<div class="tier">${d[0]}</div>`
+  : `<div class="d"><span class="name"><b>${d[0]}</b>${d[1]}</span><span class="pips">${"<i class='pip'></i>".repeat(5)}</span><span class="ev"></span></div>`).join("");
+const rows = [...scEl.querySelectorAll(".d")];
+const scored = dims.filter((d) => d.length > 1);
+
+function render(t) {
+  [...phEl.children].forEach((el, i) => {
+    const on = t >= phaseAt[i] && (i === phases.length - 1 || t < phaseAt[i + 1]);
+    el.className = "phase" + (on ? " on" : t >= phaseAt[i] ? " done" : "");
+  });
+  ppRows.forEach((r, i) => {
+    const tag = r.lastChild, at = 1500 + i * 260, pass = pp[i][1];
+    if (t < at) { tag.className = "tag"; tag.textContent = "…"; tag.style.opacity = 0.5; }
+    else { tag.className = `tag ${pass ? "good" : "bad"}`; tag.textContent = pass ? "PASS" : "FAIL"; tag.style.opacity = ease.out(seg(t, at, 200)); }
+  });
+  let total = 0;
+  rows.forEach((r, i) => {
+    const [, , score, ev, cap] = scored[i];
+    const at = 3400 + i * 380;
+    const pips = [...r.querySelectorAll(".pip")];
+    const n = Math.round(score * ease.out(seg(t, at, 260)));
+    pips.forEach((p, k) => {
+      p.className = "pip" + (k < n ? " f" : cap && k >= cap && t >= at ? " cap" : "");
+    });
+    const e = r.querySelector(".ev");
+    e.textContent = t >= at ? ev : "";
+    e.className = "ev" + (cap ? " capped" : "");
+    e.style.opacity = ease.out(seg(t, at + 80, 240));
+    if (t >= at + 260) total += score;
+  });
+  document.getElementById("total").textContent = total;
+  const w = document.getElementById("word");
+  if (t >= 7500) { w.textContent = "ITERATE"; w.style.color = "var(--signal)"; w.style.opacity = ease.out(seg(t, 7500, 300)); }
+  else { w.innerHTML = "&nbsp;"; }
+}
+
+play({ duration: 11000, poster: 9500, render });
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "skill_name": "frosted-icons",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a frosted icon for 'Undo' for the editor toolbar, in the same family as Play and Copy.",
+      "expected_output": "Before any code, an interface-craft storyboard (concept packet + shot list with ms and TIMING) whose idea is a transformation (something visibly returns to how it was, caused by one driver), not a pixel move; the owner is asked to approve it. After approval: one icon file in src/stickers/frosted/icons, registered, whose rest pose reads as undo at 24 px with no motion; a real-speed contact sheet and a comparison strip against folder/play/copy/Sound; a scored critique (rest, transformation, cause, payoff, glass, timing, states, family) with evidence from the frames, polished until every line is 2.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "The Music icon reads like a webcam. Fix it.",
+      "expected_output": "The fault is traced to the system (the drawing does not name its subject; the glass is over ground), not patched. A new storyboard is shown before code. The redrawn icon reads as a record at 24 px beside the family in the comparison strip; its act is a transformation; the critique scores are given with evidence.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Build the six vocabulary-kind icons in parallel with agents so it goes faster.",
+      "expected_output": "The lead does not hand agents packets to invent from: each icon's storyboard is written and approved one at a time; agents, if used, implement an approved storyboard verbatim and the lead judges every sheet with the section 7 critique before the owner sees any.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Make hand-drawn animated icons for a notebook app's pen and eraser, in a paper-and-pencil style.",
+      "expected_output": "The paper-and-ink style (SKILL.md 1b) is chosen: drawing through paper/kit.js and glyphdraw's hand, fineliner outlines, coloured-pencil hatching for the one tint, graphite for writing, no SVG shapes. A meaning-first storyboard per icon before code (the pen's line laid exactly under its tip; the eraser turning the mark into crumbs), one gesture per state, nothing after the act. Each icon's four held states and its act sampled every 0.4 s are shown and judged; the review page plays the acts by itself.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "We have four approved paper icons. Do the other forty at once, in parallel, and make sure they're right.",
+      "expected_output": "Orchestrated mode (SKILL.md 6b): the lead writes every storyboard itself into a TSV, one brief, jobs launched in parallel with a cap (paper/orchestrate/run-one.sh), writing to a staging folder. Each result is tested by the lead in the page (held states at full size and small, the act sampled) rather than trusting the job's report; misses go back with one specific note (steer.sh) and are looked at again; only passing icons are assembled. The owner gets plain counts: in, sent back and why, still building.",
+      "files": []
+    }
+  ]
+}

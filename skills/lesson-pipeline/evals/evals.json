@@ -1,0 +1,23 @@
+{
+  "skill_name": "lesson-pipeline",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/lesson-pipeline 'Floyd's cycle detection' — build the full lesson for our algorithms course.",
+      "expected_output": "Runs autonomously and only surfaces the final plan to the user. Stage 0 states the click moment, emotional arc and topic evals; the designer picks the composition unit (Single Instrument, Coordinated Instrument Set, Guided Sequence or Scrollytelling Learning System) with a deletion test showing why simpler options fail; the implementer delivers the complete lesson (component, MDX, SFX, storyboard and the rest of the checklist); an independent brutal-critique agent, not the implementer, grades it; banked fixes go to the polisher; the verifier runs tsc and the topic evals; learnings are recorded. Ends with a commit.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Can you turn GitHub issue #212 ('Lesson: why heaps beat sorted arrays for top-k') into a finished lesson? Same setup as the other lessons in src/lessons/content.",
+      "expected_output": "Reads the issue and the existing lessons first, then runs the same stage sequence. The composition decision names a concrete learner failure that each simpler option would leave unrepaired before choosing anything more complex. If R3F or scrollytelling is chosen, the 3D scene, code, trace and prose share one domain state. The critique stage is independent of implementation.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Set up the lesson pipeline in this new repo.",
+      "expected_output": "Follows the Setup section: copies agents/*.md into .claude/agents/ and COMMAND.md to .claude/commands/lesson-pipeline.md, and lists the skills it depends on (lesson-audit, brutal-critique, craft-interactive-visualizations, coding-craftsman, interface-craft, grill-me), noting which ones are not installed.",
+      "files": []
+    }
+  ]
+}

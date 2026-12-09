@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>brutal-critique demo</title>
+<link rel="stylesheet" href="../_shared/demo.css">
+<style>
+  .stage { display: grid; grid-template-columns: 1fr 300px; gap: var(--s5); }
+  .table { overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .head, .row { display: grid; grid-template-columns: 1fr 1fr 118px; align-items: center; }
+  .head { background: var(--sunken); border-bottom: 1px solid var(--rule); font-size: var(--t-xs); font-weight: 600; }
+  .head > div, .row > div { padding: 0 var(--s4); }
+  .head > div { height: 40px; display: flex; align-items: center; }
+  .row { height: 63px; border-bottom: 1px solid var(--rule); position: relative; }
+  .row:last-child { border-bottom: 0; }
+  .claim { font-size: 14px; color: var(--ink); line-height: 1.3; }
+  .found { font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+  .found.miss { color: var(--bad); }
+  .scan { position: absolute; left: 0; right: 0; height: 100%; background: linear-gradient(90deg, transparent, var(--signal-soft) 40%, transparent); pointer-events: none; }
+
+  .side { display: grid; grid-template-rows: auto auto 1fr; gap: var(--s4); }
+  .meter { padding: var(--s5); display: grid; gap: var(--s3); }
+  .meter .pct { font-family: var(--mono); font-size: 44px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .meter .pct small { font-size: var(--t-md); color: var(--ink-3); font-weight: 400; }
+  .track { position: relative; height: 10px; border-radius: 5px; background: var(--sunken); }
+  .track .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--ink); }
+  .track .line { position: absolute; top: -6px; bottom: -6px; left: 80%; width: 2px; background: var(--ink-3); }
+  .track .line span { position: absolute; top: -18px; left: -12px; font-size: 11px; color: var(--ink-3); }
+  .flag { font-weight: 700; letter-spacing: 0.04em; color: var(--bad); font-size: var(--t-md); }
+  .score { padding: var(--s5); display: grid; gap: var(--s3); }
+  .score .r { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--t-sm); color: var(--ink-2); }
+  .score .r b { font-family: var(--mono); font-size: var(--t-lg); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .score .r.self b { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--bad); }
+  .quote { padding: var(--s5); font-size: var(--t-sm); line-height: 1.5; color: var(--ink-2); align-self: end; }
+  .quote b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="bar"><span><b>brutal-critique</b> &nbsp;·&nbsp; <span class="mono">dijkstra/sc-2/RelaxationHero.tsx</span></span><span>example report · storyboard vs render code</span></div>
+  <div class="stage">
+    <div class="card table">
+      <div class="head"><div>The storyboard claims</div><div>The render code has</div><div>Verdict</div></div>
+      <div id="rows"></div>
+    </div>
+    <div class="side">
+      <div class="card meter">
+        <span class="label">storyboard fidelity</span>
+        <div class="pct"><span id="pct">0</span><small>%</small> <small id="frac"></small></div>
+        <div class="track"><div class="fill" id="fill"></div><div class="line"><span>80%</span></div></div>
+        <div class="flag" id="flag">&nbsp;</div>
+      </div>
+      <div class="card score">
+        <div class="r self"><span>self-audit</span><b id="self">46</b></div>
+        <div class="r"><span>honest, from render code</span><b id="honest">–</b></div>
+      </div>
+      <div class="card quote" id="quote"><b>The storyboard is a claim.</b> The render code is the truth.</div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { play, seg, ease } from "../_shared/demo.js";
+
+const claims = [
+  ["Edges spring as they relax (SPRING.bouncy)", "SPRING.bouncy · line 412", true],
+  ["Distance labels count up to the new value", "useCountUp(dist) · line 377", true],
+  ["Frontier glows when a node is settled", "not found", false],
+  ["Learner picks the next node to settle", "onClick → dispatch('settle') · line 298", true],
+  ["Wrong pick shows the longer path it causes", "not found: wrong picks are disabled", false],
+  ["Code panel steps with each relaxation", "activeLine={step.line} · line 455", true],
+  ["Shortest path draws itself at the end", "pathLength 0→1 · line 501", true],
+  ["Signature sound on the click moment", "not found: same sfx as every edge", false],
+];
+const rowsEl = document.getElementById("rows");
+rowsEl.innerHTML = claims.map(([c]) => `<div class="row"><div class="claim">${c}</div><div class="found"></div><div class="v"></div><div class="scan"></div></div>`).join("");
+const rows = [...rowsEl.children];
+const T0 = 600, STEP = 820;
+
+function render(t) {
+  let honest = 0, checked = 0;
+  rows.forEach((r, i) => {
+    const at = T0 + i * STEP, [, found, ok] = claims[i];
+    const scan = r.querySelector(".scan");
+    const sp = seg(t, at, 520);
+    scan.style.opacity = sp > 0 && sp < 1 ? 1 : 0;
+    scan.style.transform = `translateX(${(sp - 0.5) * 100}%)`;
+    const f = r.querySelector(".found");
+    const shown = t >= at + 420;
+    f.textContent = shown ? (ok ? found : found) : "";
+    f.className = "found" + (ok ? "" : " miss");
+    f.style.opacity = ease.out(seg(t, at + 420, 200));
+    const v = r.querySelector(".v");
+    if (shown) { v.innerHTML = `<span class="tag ${ok ? "good" : "bad"}">${ok ? "HONEST" : "FICTION"}</span>`; checked++; if (ok) honest++; }
+    else v.innerHTML = "";
+    v.style.opacity = ease.out(seg(t, at + 480, 200));
+    r.style.background = shown && !ok ? "rgba(184,50,42,0.035)" : "";
+  });
+  const pct = checked ? Math.round((honest / checked) * 100) : 0;
+  const done = checked === claims.length;
+  document.getElementById("pct").textContent = checked ? pct : 0;
+  document.getElementById("frac").textContent = checked ? `${honest} of ${checked}` : "";
+  const fill = document.getElementById("fill");
+  fill.style.width = `${pct}%`;
+  fill.style.background = checked && pct < 80 ? "var(--bad)" : "var(--ink)";
+  const endAt = T0 + claims.length * STEP;
+  const flag = document.getElementById("flag");
+  flag.textContent = done && t >= endAt ? "STORYBOARD INFLATION" : " ";
+  flag.style.opacity = ease.out(seg(t, endAt, 300));
+  const h = document.getElementById("honest");
+  h.textContent = t >= endAt + 600 ? "29" : "–";
+  h.parentElement.style.opacity = t >= endAt + 600 ? 1 : 0.5;
+}
+
+play({ duration: 11000, poster: 10000, render });
+</script>
+</body>
+</html>

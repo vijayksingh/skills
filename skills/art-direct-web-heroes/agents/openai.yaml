@@ -1,0 +1,4 @@
+interface:
+  display_name: "Art-Direct Web Heroes"
+  short_description: "Create distinctive, concept-led web heroes"
+  default_prompt: "Use $art-direct-web-heroes to redesign this hero around one clear visual thesis."

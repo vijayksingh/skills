@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto vs approved</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px; background: #ecebe6; color: #2a2926; font: 13px/1.45 system-ui, sans-serif; }
+  h1 { font: 400 38px/1 "Instrument Serif", serif; margin: 0 0 6px; } p.lead { margin: 0 0 18px; color: #6d6a62; max-width: 70ch; }
+  table { border-collapse: collapse; margin-bottom: 28px; background: #f7f5ef; }
+  th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid #d9d6cc; vertical-align: top; } th { font-size: 11px; color: #6d6a62; font-weight: 600; }
+  td.ok { color: #2f7d4a; } td.no { color: #b23a26; } td.mono { font: 11px ui-monospace, monospace; }
+  .row { display: flex; gap: 24px; align-items: flex-start; margin: 0 0 30px; flex-wrap: wrap; }
+  .row h3 { width: 100%; margin: 0; font: 400 24px "Instrument Serif", serif; }
+  figure { margin: 0; width: 300px; } figcaption { margin-top: 8px; font-size: 12px; color: #6d6a62; }
+  figcaption b { color: #2a2926; }
+  .cover { position: relative; width: 300px; height: 424px; border-radius: 4px 12px 12px 4px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 30px rgba(40,30,20,.14); }
+  .cover canvas { width: 100%; height: 100%; display: block; }
+  .title { position: absolute; left: 24px; top: 26px; } .title .k { font: 600 10px system-ui; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+  .title .n { font: 400 54px/1 "Instrument Serif", serif; }
+</style></head>
+<body>
+<h1>Auto vs approved</h1>
+<p class="lead">Each approved photo printed twice at real size: the recipe the owner approved, and the one the tool picks from the photo alone. Greek photos use the tool's own choice; block-print photos ask it for the block-print style; retro photos use its own choice. The three known rejects follow.</p>
+<table id="table"><thead><tr><th>Photo</th><th>Approved</th><th>Auto</th><th>Family</th><th>Ink</th><th>Verdict</th><th>Zoom · ax · ay (approved → auto)</th></tr></thead><tbody></tbody></table>
+<div id="out"></div>
+<script type="module">
+  import { printRecipe, unsplash } from '../kit/halftone.js';
+  import { analyse, recipe, alternatives } from '../tool/recipe.js';
+  const recipes = await (await fetch('../examples/recipes.json')).json();
+  const only = new URLSearchParams(location.search).get('only');
+  const REJECTS = [['photo-1519802772250-a52a9af0eacb', 'Holi powder'], ['photo-1664950809236-1c37eb867899', 'Soft marigold'], ['photo-1677981316525-53d7d56d7a04', 'Rickshaw, busy wall']];
+
+  // ink families: what a designer would call the colour
+  const family = (h) => { if (!h) return '-'; const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx < 60) return 'black'; if (mn > 200) return 'cream'; if (mx - mn < 40) return 'black';
+    const c = mx - mn; let hu = mx === r ? ((g - b) / c + 6) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; hu *= 60;
+    return hu < 28 || hu > 330 ? 'red' : hu < 60 ? 'yellow' : hu < 150 ? 'green' : 'blue'; };
+  const desc = (r) => r.kind === 'retro' ? `four inks${r.config.key ? ', keyed' : ''}` : `${r.config.inverse ? `${r.config.ink} on ${r.config.ground}` : `${r.config.ink} on ${r.config.ground}`}${r.config.field ? ', block print' : ''}`;
+  const famOf = (r) => r.kind === 'retro' ? 'retro' : r.config.inverse ? 'inverted' : 'on cream';
+  const inkOf = (r) => r.kind === 'retro' ? '-' : family(r.config.inverse ? r.config.ground : r.config.ink);
+  const title = (r) => { const L = (h) => { const [a, b, c] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return (0.299 * a + 0.587 * b + 0.114 * c) / 255; };
+    return (r.config.inverse || (r.config.ground && L(r.config.ground) < 0.45)) ? '#f3ecdc' : r.kind === 'retro' ? '#231f20' : r.config.ink; };
+  const fig = (r, cap) => { const f = document.createElement('figure');
+    f.innerHTML = `<div class="cover"><canvas width="600" height="848"></canvas><div class="title" style="color:${title(r)}"><div class="k">maths</div><div class="n">Mira</div></div></div><figcaption>${cap}</figcaption>`; return f; };
+
+  const cache = new Map(), load = (photo) => cache.get(photo) || cache.set(photo, new Promise((ok) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.src = unsplash(photo); })).get(photo);
+  const tbody = document.querySelector('tbody'), out = document.getElementById('out'), rows = [];
+  for (const a of recipes.filter((r) => !only || r.id.includes(only))) {
+    const im = await load(a.photo), m = analyse(im), style = a.id.startsWith('in-') ? 'block-print' : 'auto', auto = recipe(m, { style }), alts = alternatives(m);
+    const famOk = famOf(a) === famOf(auto) && !!a.config.field === !!auto.config.field, inkOk = inkOf(a) === inkOf(auto);
+    const inAlts = [auto, ...alts].some((x) => famOf(x) === famOf(a) && inkOf(x) === inkOf(a));
+    rows.push({ id: a.id, famOk, inkOk, inAlts, verdict: auto.verdict, approved: desc(a), auto: desc(auto), comp: [a.config.zoom, a.config.ax, a.config.ay, auto.config.zoom, auto.config.ax, auto.config.ay] });
+    tbody.insertAdjacentHTML('beforeend', `<tr><td>${a.id}</td><td class="mono">${desc(a)}</td><td class="mono">${desc(auto)}</td><td class="${famOk ? 'ok' : 'no'}">${famOf(a)} → ${famOf(auto)}</td>
+      <td class="${inkOk ? 'ok' : 'no'}">${inkOf(a)} → ${inkOf(auto)}${!inkOk && inAlts ? ' (in alternatives)' : ''}</td><td>${auto.verdict}</td><td class="mono">${a.config.zoom}·${a.config.ax}·${a.config.ay} → ${auto.config.zoom}·${auto.config.ax}·${auto.config.ay}</td></tr>`);
+    const row = document.createElement('div'); row.className = 'row'; row.id = 'row-' + a.id; row.innerHTML = `<h3>${a.name}</h3>`;
+    const f1 = fig(a, `<b>Approved</b> · ${desc(a)}`), f2 = fig(auto, `<b>Auto</b> (${style}) · ${desc(auto)} · ${auto.verdict}`); row.append(f1, f2); out.append(row);
+    printRecipe(f1.querySelector('canvas').getContext('2d', { willReadFrequently: true }), 600, 848, im, a, { scale: 2 });
+    printRecipe(f2.querySelector('canvas').getContext('2d', { willReadFrequently: true }), 600, 848, im, auto, { scale: 2 });
+  }
+  for (const [photo, name] of only ? [] : REJECTS) {
+    const im = await load(photo), m = analyse(im), auto = recipe(m);
+    rows.push({ id: name, verdict: auto.verdict, reasons: auto.reasons });
+    tbody.insertAdjacentHTML('beforeend', `<tr><td>${name}</td><td>(rejected by the owner)</td><td class="mono">${desc(auto)}</td><td></td><td></td><td class="${auto.verdict === 'print' ? 'no' : 'ok'}">${auto.verdict}</td><td></td></tr>`);
+    const row = document.createElement('div'); row.className = 'row'; row.id = 'row-' + name.split(/\W/)[0]; row.innerHTML = `<h3>${name} (known reject)</h3>`;
+    const f = fig(auto, `<b>Auto</b> · ${auto.verdict}<br>${auto.reasons.filter((s) => /formless|drown|uneven|busy|recompose/i.test(s)).join('<br>')}`); row.append(f); out.append(row);
+    printRecipe(f.querySelector('canvas').getContext('2d', { willReadFrequently: true }), 600, 848, im, auto, { scale: 2 });
+  }
+  window.rows = rows; window.done = true;
+</script>
+</body></html>

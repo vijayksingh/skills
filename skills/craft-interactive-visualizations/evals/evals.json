@@ -1,0 +1,23 @@
+{
+  "skill_name": "craft-interactive-visualizations",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm writing a lesson on binary search for beginners. Right now it's a bar chart with a 'Next step' button that highlights low/mid/high. Students click through it and still write off-by-one bugs. Can you redesign it into something interactive that actually teaches it? React + TypeScript, no 3D.",
+      "expected_output": "Does not start by choosing a chart or styling. States a Concept Kernel (one causal relationship, e.g. each comparison discards half of the remaining range and the bounds must keep the invariant), names the countermodel to let fail (e.g. mid+1 vs mid confusion that loops forever or skips the target), and a Concept Verb where the learner makes the move (chooses which half to discard / sets the bound) instead of pressing Next. Delivers the five artifacts of the output contract: Concept Game Brief, mechanism and play map, discovery storyboard with a prediction and a transfer case, composition brief including a non-visual equivalent, and a build and proof plan with one source of truth for state. No points, badges or timers bolted on.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We have a docs page about how CDN cache invalidation works and it's just a wall of text with one static diagram. I want readers to really get why stale content shows up after a deploy. Make the page explain it better.",
+      "expected_output": "Recognises this as an explorable explanation even though 'visualization' is never said. Builds a small rule-bound world: the reader operates real state (deploy a new version, set TTLs, purge a path, send requests from edge locations) and sees attributable consequences (which edge serves stale, for how long). Lets a wrong model fail (e.g. 'deploy updates every edge immediately'). Includes a prediction step before the reveal and a changed case for transfer. One model drives every view. If implemented, it is checked live in a browser, not only by reading the source.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you make our revenue dashboard more interactive? Add some animated charts and maybe a scrollytelling intro so the board deck looks cool.",
+      "expected_output": "Recognises the skill's boundary: it is for learner-operable explanations of a mechanism, not ordinary dashboards, static charts or decorative animation. Says so plainly, does not invent a Concept Game for a revenue dashboard, and either asks what mechanism the audience needs to understand or points to normal dashboard and chart work instead. Does not add scrollytelling or animation for its own sake.",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halftone prints</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px; background: #ecebe6; font: 13px system-ui, sans-serif; color: #2a2926; }
+  h1 { font: 400 40px "Instrument Serif", serif; margin: 0 0 4px; }
+  .set { margin: 28px 0 8px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; opacity: .7; }
+  .grid { display: flex; flex-wrap: wrap; gap: 18px; }
+  figure { margin: 0; width: 300px; }
+  .cover { position: relative; width: 300px; height: 424px; border-radius: 4px 12px 12px 4px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 30px rgba(40,30,20,.14); }
+  .cover canvas { width: 100%; height: 100%; display: block; }
+  .title { position: absolute; left: 24px; top: 26px; }
+  .title .k { font: 600 10px system-ui; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+  .title .n { font: 400 54px/1 "Instrument Serif", serif; }
+  figcaption { margin-top: 8px; font-size: 12px; opacity: .8; }
+</style></head>
+<body>
+<h1>Halftone prints</h1>
+<p>Every approved recipe in <code>examples/recipes.json</code>, printed by <code>halftone.js</code> at real size. Photos from Unsplash, credited under each.</p>
+<div id="out"></div>
+<script type="module">
+  import { printRecipe, unsplash } from './halftone.js';
+  const recipes = await (await fetch('../examples/recipes.json')).json();
+  const only = new URLSearchParams(location.search).get('only');
+  const sets = { 'one-ink': 'One ink', retro: 'Four inks (retro print)' }, out = document.getElementById('out');
+  const groups = { gh: 'Greek', in: 'Indian block print', rp: 'Retro print' };
+  for (const [pre, label] of Object.entries(groups)) {
+    const list = recipes.filter((r) => r.id.startsWith(pre + '-') && (!only || r.id.includes(only))); if (!list.length) continue;
+    out.insertAdjacentHTML('beforeend', `<div class="set">${label}</div><div class="grid" id="g-${pre}"></div>`);
+    const grid = document.getElementById('g-' + pre);
+    for (const r of list) {
+      const fig = document.createElement('figure'), dark = r.config.inverse || /#(1f|2a|1a|9e)/.test(r.config.ground || '');
+      fig.innerHTML = `<div class="cover"><canvas width="600" height="848"></canvas><div class="title" style="color:${dark ? '#f3ecdc' : (r.kind === 'retro' ? '#231f20' : r.config.ink)}"><div class="k">maths</div><div class="n">Mira</div></div></div>
+        <figcaption><b>${r.name}</b>${r.credit ? ` · photo by <a href="${r.credit[1]}">${r.credit[0]}</a> on Unsplash` : ''}</figcaption>`;
+      grid.appendChild(fig);
+      const im = new Image(); im.crossOrigin = 'anonymous'; im.src = unsplash(r.photo);
+      im.onload = () => printRecipe(fig.querySelector('canvas').getContext('2d', { willReadFrequently: true }), 600, 848, im, r, { scale: 2 });
+    }
+  }
+  window.done = true;
+</script>
+</body></html>

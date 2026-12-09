@@ -1,0 +1,29 @@
+{
+  "skill_name": "playground-craft",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a playground for my image dithering function so people can try it on their own photos.",
+      "expected_output": "Every parameter of the function is listed first and each gets a control. The output image is the large centred hero. Presets are small renders of their own result, fine settings are strips that draw their whole range, and there is a caption that says what each change did and how much of the image changed. Before showing it, every control is clicked by the probe and the table is reported, with each silent control fixed or explained. It is written as mountPlayground(root).",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I click things in my font tuner and half of them seem to do nothing. Fix it.",
+      "expected_output": "The agent runs a click-and-measure pass over every control with a baseline, using a measure that catches moved patterns as well as tone. It reports which controls are dead, which are quiet on this content, and which work. Dead ones are fixed; quiet ones get a caption that says why in the content's own terms, and where the engine allows, a stronger range. It does not restyle the page.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Restyle my generator's settings panel to look like these feralui.dev playgrounds.",
+      "expected_output": "The agent opens and uses the references fully loaded and writes down what they share in behaviour (artefact as hero, controls as pictures, values as words), not their colours or icons. It writes the brief (what the generator makes, the nature of the problem, the feeling, the device, how often each setting is touched, the product's design language) and draws the page from it, keeping every existing setting. It checks the result at real size on its devices.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Our iPad spelling app is a maze of screens before a kid can write anything. Make a playground for it like the one you did for the halftone covers.",
+      "expected_output": "The agent does not reuse the halftone playground's look and does not send the owner a questionnaire. It finds the brief itself: reads the app's docs, journey, design language and components, runs the app at iPad sizes and walks it from the front door (counting screens and taps before the first mark), measures the screen with measure.cjs, and scripts a short session to see how often each control is touched. It shows that brief with evidence before proposing anything. The playground then puts the first mark one tap away, places controls by use, opens every panel over its own button, and reports the probe's table and screenshots in both orientations.",
+      "files": []
+    }
+  ]
+}

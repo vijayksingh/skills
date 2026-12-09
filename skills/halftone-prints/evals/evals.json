@@ -1,0 +1,23 @@
+{
+  "skill_name": "halftone-prints",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a halftone poster of this photo of an ornate painted temple, like those retro newspaper prints.",
+      "expected_output": "The subject is run through the shrink test and found to be texture with colour, so it gets a four-ink print (C 15°, M 75°, Y 0°, K 45°) at a fine pixel screen with black only in the shadows. The carved figures still read in the result. The print is judged at real size on its own, and no softening, grid wobble or dot merging is added.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "These halftones look noisy, make them more tasteful.",
+      "expected_output": "Before changing the look, the agent finds the cause. Is it per-cell sampling (dots jumping in size)? Black ink in every colour? A subject that fails the shrink test? It keeps the subject's detail rather than enlarging, blurring or wobbling the dots, and shows before/after at real size. Subjects that still fail are dropped or recomposed, not tuned forever.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Do a set of covers in this style but make it feel Indian.",
+      "expected_output": "The culture is carried by the cloth (block-print dyes such as indigo, madder red and turmeric, unbleached cotton with a weave, a sparse paisley and flower field in the empty ground, a printed border), not by turning each dot into a motif. Subjects range across dance, nature, festivals and architecture, each passing the shrink test. Every cover is judged at real size and the set rotates its inks.",
+      "files": []
+    }
+  ]
+}

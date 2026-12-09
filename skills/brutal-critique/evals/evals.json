@@ -1,0 +1,23 @@
+{
+  "skill_name": "brutal-critique",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Critique src/lessons/content/dijkstra/sc-2/RelaxationHero.tsx. The header says it has spring animations on every relaxation and a 'shortest path glows' completion beat. Be harsh.",
+      "expected_output": "Does Phase -1 first: states the concept, the click moment and the emotional arc before reading code, and writes 5 topic-specific evals for Dijkstra relaxation. Reads the render code and reducer, not just the header, and builds CLAIMS vs REALITY lists. Reports storyboard fidelity as X of Y claims implemented with each FICTION listed, and flags STORYBOARD INFLATION if below 80%. Output follows the skill's format: topic evals PASS/FAIL with evidence, interaction quality, technical table, honest D1-D10 from render code, top 3 problems, banked and killed fixes, and a verdict.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Run a critique on the whole graphs module (src/lessons/content/graphs/, screens sc-1 through sc-8).",
+      "expected_output": "Uses Module Orchestrator mode: discovers every screen, writes a per-screen critique brief with 5 topic evals each, runs the per-screen critiques in parallel (one sub-agent per screen), then synthesises a module report: per-screen results, cross-cutting issues, the module's pedagogical arc, shared component issues, deduplicated banked fixes, novel ideas, and a module verdict SHIP / ITERATE / RETHINK, followed by fix-agent prompts.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I just wrote this lesson component and my self-audit gave it 46/50. Can you confirm the score so I can merge?",
+      "expected_output": "Does not rubber-stamp the self-audit. Re-derives every score from the render code with evidence, treats the storyboard as a claim, and reports where the honest score differs from 46 and why.",
+      "files": []
+    }
+  ]
+}

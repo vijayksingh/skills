@@ -1,0 +1,49 @@
+/* Shared primitives for the README demos. Every demo is a 1200x675 frame. */
+:root {
+  /* color */
+  --paper: #f6f5f1;
+  --surface: #ffffff;
+  --sunken: #efeee8;
+  --ink: #1b1b19;
+  --ink-2: #4f4e49;
+  --ink-3: #8a8981;
+  --rule: #e2e0d8;
+  --rule-strong: #cfcdc4;
+  --signal: #d9480f;       /* the one accent: what the skill changes */
+  --signal-soft: #fbe9df;
+  --good: #2f7d3b;
+  --good-soft: #e3f1e4;
+  --bad: #b8322a;
+  --bad-soft: #f8e3e1;
+
+  /* type */
+  --sans: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --t-xs: 13px; --t-sm: 15px; --t-md: 18px; --t-lg: 24px; --t-xl: 34px;
+
+  /* space (4px base) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+
+  /* shape and depth */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+  --lift: 0 1px 0 var(--rule), 0 10px 30px rgba(27, 27, 25, 0.07);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 675px; overflow: hidden; background: var(--paper); }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* The frame every demo shares: a quiet top bar, then the stage. */
+.frame { position: relative; width: 1200px; height: 675px; display: grid; grid-template-rows: 56px 1fr; }
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s6); border-bottom: 1px solid var(--rule); font-size: var(--t-xs); color: var(--ink-3); }
+.bar b { color: var(--ink); font-weight: 600; }
+.bar .mono { font-family: var(--mono); }
+.stage { position: relative; padding: var(--s6); }
+
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-lg); box-shadow: var(--lift); }
+.label { font-size: var(--t-xs); color: var(--ink-3); letter-spacing: 0.02em; }
+.mono { font-family: var(--mono); }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.tag.good { background: var(--good-soft); color: var(--good); }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+.tag.signal { background: var(--signal-soft); color: var(--signal); }

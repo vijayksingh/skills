@@ -1,0 +1,23 @@
+{
+  "skill_name": "coding-craftsman",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this PR before I merge: our `checkout.ts` has a 300-line `processOrder()` that validates the cart, calls Stripe, writes to Postgres, sends the confirmation email, and computes tax and discounts inline with a bunch of `if (user.isPremium)` checks scattered around. Diff attached.",
+      "expected_output": "Separates actions (Stripe, Postgres, email), calculations (tax, discounts, validation) and data, and proposes a functional core with an imperative shell: pure functions for pricing and validation, side effects pushed to the edge and injected. Flags the scattered premium conditionals as a design smell and suggests modelling the domain so invalid states cannot be built. Cites the specific rules (e.g. gs-actions-calculations-data, fcis-pure-domain, craft-illegal-states-unrepresentable). Distinguishes local cleanups it would just do from architectural changes it would pause on and propose first.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I have three React components that each format a price slightly differently (one adds currency code, one rounds, one handles negative refunds). Should I make a shared `formatPrice` util with options?",
+      "expected_output": "Weighs Rule of Three against the wrong-abstraction rule and presents the trade-off in the skill's format: two options, each tied to its principle, then its own recommendation with reasoning, then asks the user. Points out whether the three cases are really the same concept or only look alike, and warns against an options-flag util that couples them.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Plan the implementation for adding team workspaces to our app (users can belong to many teams, each team has its own projects and billing). Don't write code yet.",
+      "expected_output": "Starts with scope and questions instead of code: lists todos, asks what is unclear (billing owner, migration of existing projects), examines existing patterns in the codebase before proposing, identifies actions, calculations and data, and proposes an approach for alignment before implementation. Models membership and roles so illegal states (a project with no team, a team with no owner) cannot be represented.",
+      "files": []
+    }
+  ]
+}

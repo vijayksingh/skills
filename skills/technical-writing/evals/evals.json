@@ -1,0 +1,23 @@
+{
+  "skill_name": "technical-writing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/technical-writing critique src/lessons/content/sliding-window/sc-2/ — this is the second screen of our sliding-window lesson. Readers drop off here according to analytics. Tell me why.",
+      "expected_output": "Loads the three reference files (psychology framework, writer patterns, prose anti-patterns) before judging. Reads every file in the folder. The Domain Scholar speaks first (concept in one sentence, click moment, misconceptions), then structure, prose, interactives and the reader's emotional path are evaluated in that order. Scores all 10 dimensions with evidence quoted from the text, names specific anti-patterns from the reference list, marks attention-risk points where readers likely drop, and gives concrete rewrites, not general advice.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I'm about to write a long post explaining how a hash map handles collisions, for junior devs. Before I write anything, help me figure out how to structure it and where the interactive bits should go.",
+      "expected_output": "Uses Plan mode even though the user did not name it. Produces an emotional arc, the felt-need chain (why the reader should care before each idea), a section structure that withholds the answer until the reader has predicted it, and specific placements for interactives with what the reader does in each. Grounds choices in the four reference writers' patterns. Plain prose, no generic outline of 'Intro / Body / Conclusion'.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Quick one: can you check this README paragraph for typos? 'Instal the package with npm and than import it.'",
+      "expected_output": "Fixes the two typos (Install, then) directly and briefly. Does not run a full 10-dimension critique or invoke the five sub-personas for a two-word proofreading task.",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Craft Interactive Visualizations"
+  short_description: "Turn abstract ideas into explorable instruments"
+  default_prompt: "Use $craft-interactive-visualizations to design an interactive learning instrument for this concept."

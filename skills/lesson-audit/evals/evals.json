@@ -1,0 +1,23 @@
+{
+  "skill_name": "lesson-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit src/lessons/content/bfs/sc-3/QueueExplorer.tsx. I think it's good but I want a second opinion before we ship.",
+      "expected_output": "Runs the phases in order: explores the code first, sweeps the numbered anti-patterns, applies the pedagogical principle checks (PP1-PP5), classifies the component, scores D1-D10 on 1-5 with evidence from the code, checks flow, and writes the report in the skill's format ending with SHIP / ITERATE / RETHINK using its thresholds (SHIP needs 40+ and 4/4). Critical fixes are specific to this component. Scores are not inflated: a tap-to-advance interaction cannot score above 1 on D1.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Here's our new 'Pointer Pilot' two-pointers game, cards 1 to 4 (src/games/two-pointers/). Players say it's fun but our test showed they can't write the loop afterwards. Is it actually teaching anything?",
+      "expected_output": "Treats it as a game audit: loads the Factorio principles and compiler-brain patterns, runs the cognitive dry-run and an adversarial play-through (can it be beaten by clicking without understanding?), verifies the data, checks card-by-card scaffolding, scores D1-D10 plus the four Factorio principles, and checks the code bridge (D4) since transfer to code is the reported failure. Gives a verdict with the reasons tied to evidence.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you audit our marketing homepage for accessibility?",
+      "expected_output": "Recognises this is not a lesson, module or game component and that the lesson-audit rubric does not apply. Says so and does not produce D1-D10 scores or a SHIP/ITERATE/RETHINK verdict for a marketing page.",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "skill_name": "art-direct-web-heroes",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our landing page hero for Tidewise (a tide-prediction API for marine apps) is a purple-to-blue gradient blob with 'The future of ocean data' and a dashboard screenshot. It looks like every AI startup. Here's the repo, the hero is in app/(marketing)/Hero.tsx. Fix it.",
+      "expected_output": "Starts with diagnosis before generating anything: inspects the page, its tokens, fonts and the hero's real aspect ratio, and names what is wrong (concept, palette, typography, composition). Writes a visual-language contract (thesis in 3-6 words, one subject-specific gesture, base, ink, signal and exception accents, typography, forbidden motifs). The gesture passes the swap test, e.g. a real tidal curve or harmonic constituents, not dots, node webs or a dashboard. Artwork has no generated text; thesis, labels and values are rendered in HTML/SVG with the product's fonts. Runs the 10-question anti-slop gate, renders the page in a browser at desktop and one narrow width, and reports the files changed and anything not verified.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I need a hero image for a blog post series about how compilers lower code into SSA form. I have these three reference images I like (attached: a Swiss poster, a topographic map, a Linear changelog header). Can you make something that fits our site?",
+      "expected_output": "Assigns each reference a named role (product, art-direction, concept, composition) and copies relationships, not objects, e.g. the topographic map stands for 'continuous field', not a literal map. Picks one gesture true to the subject (one representation lowering into another). If raster art is needed, follows the image-generation brief: one direction first, no text in the bitmap, negative space reserved for type. Exact text and any formula are set in code. Uses the site's existing palette and type. Verifies the rendered crop, not just the raw image.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you tighten the padding on our pricing cards and make the buttons line up?",
+      "expected_output": "Recognises that routine component layout polish is outside this skill (its description says not to use it for that). Does not write a visual-language contract or generate imagery; handles the padding and alignment as ordinary UI work or says the skill does not apply.",
+      "files": []
+    }
+  ]
+}

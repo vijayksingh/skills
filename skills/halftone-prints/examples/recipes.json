@@ -1,0 +1,528 @@
+[
+  {
+    "id": "gh-blue",
+    "name": "Halftone, cobalt",
+    "from": "Greek halftone (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1665418003726-d25ef789b8ec",
+    "credit": [
+      "Blake Cheek",
+      "https://unsplash.com/photos/a-statue-of-a-man-E1eH39u9fyU"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#f2e7cf",
+      "ink": "#2449b8",
+      "zoom": 1.25,
+      "ax": 0.22,
+      "ay": 0.12,
+      "lo": 0.25,
+      "hi": 0.86,
+      "gamma": 0.9,
+      "cell": 5.2,
+      "angle": 45,
+      "mis": 1.2,
+      "sky": true
+    }
+  },
+  {
+    "id": "gh-black",
+    "name": "Halftone, black",
+    "from": "Greek halftone (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1650909171651-b8397ad66cf8",
+    "credit": [
+      "JJ Shev",
+      "https://unsplash.com/photos/a-white-statue-of-a-person-mQJy_nWynag"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#efe6d2",
+      "ink": "#1c1a17",
+      "zoom": 1.35,
+      "ax": 0.2,
+      "ay": 0.16,
+      "lo": 0.12,
+      "hi": 0.66,
+      "gamma": 1.2,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1,
+      "sky": false
+    }
+  },
+  {
+    "id": "gh-terracotta",
+    "name": "Halftone on terracotta",
+    "from": "Greek halftone, inverted (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1704865327435-9c547380f0fb",
+    "credit": [
+      "Andy Bodemer",
+      "https://unsplash.com/photos/a-white-busturine-of-a-man-with-a-beard-fagPUNE8Pj4"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#c4582f",
+      "ink": "#f3e6cf",
+      "inverse": true,
+      "zoom": 1.2,
+      "ax": 0.2,
+      "ay": 0.12,
+      "gamma": 1,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1
+    }
+  },
+  {
+    "id": "gh-purple",
+    "name": "Halftone, violet",
+    "from": "Greek halftone (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1552820755-733e038f86d5",
+    "credit": [
+      "Simone Pellegrini",
+      "https://unsplash.com/photos/naked-man-statue-L3QG_OBluT0"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#f1e8dc",
+      "ink": "#6b44a8",
+      "zoom": 1.15,
+      "ax": 0.18,
+      "ay": 0.14,
+      "keyTol": 0.2,
+      "gamma": 1,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1.2
+    }
+  },
+  {
+    "id": "gh-capital",
+    "name": "Halftone, capital",
+    "from": "Greek halftone (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1758820736219-8b4932f67918",
+    "credit": [
+      "Maik Winnecke",
+      "https://unsplash.com/photos/close-up-of-a-white-ionic-column-capital-KL6y557DX8w"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#eee5d0",
+      "ink": "#232019",
+      "zoom": 1,
+      "ax": 0,
+      "ay": 0.36,
+      "lo": 0.25,
+      "hi": 0.72,
+      "gamma": 1.1,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1,
+      "sky": true
+    }
+  },
+  {
+    "id": "gh-olive",
+    "name": "Halftone, olive",
+    "from": "Greek halftone (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1748560549566-e70d01cf387d",
+    "credit": [
+      "Simon Ray",
+      "https://unsplash.com/photos/ancient-greek-columns-stand-tall-against-the-blue-sky-8qfnBYxTzvI"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#efe8d3",
+      "ink": "#68772f",
+      "zoom": 1.1,
+      "ax": 0.12,
+      "ay": 0.2,
+      "keyTol": 0.26,
+      "gamma": 1,
+      "cell": 5.2,
+      "angle": 45,
+      "mis": 1.2
+    }
+  },
+  {
+    "id": "gh-oncobalt",
+    "name": "Halftone on cobalt",
+    "from": "Greek halftone, inverted (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1758485551693-18e3777f2560",
+    "credit": [
+      "Alina Bondar",
+      "https://unsplash.com/photos/plaster-bust-of-a-mans-head-against-black-background-PqIS-J397RA"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#1f45d6",
+      "ink": "#f3e8cc",
+      "inverse": true,
+      "zoom": 1.05,
+      "ax": 0.3,
+      "ay": 0.16,
+      "gamma": 1,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1
+    }
+  },
+  {
+    "id": "gh-onyellow",
+    "name": "Halftone on yellow",
+    "from": "Greek halftone, inverted (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1654027678179-b031ed7a9466",
+    "credit": [
+      "Blake Cheek",
+      "https://unsplash.com/photos/a-sculpture-of-a-man-5yyaxtOPIJg"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#f2c53a",
+      "ink": "#1c1a17",
+      "zoom": 1.2,
+      "ax": 0.18,
+      "ay": 0.14,
+      "lo": 0.2,
+      "hi": 0.86,
+      "gamma": 0.9,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1,
+      "sky": true
+    }
+  },
+  {
+    "id": "gh-hercules",
+    "name": "Halftone on cobalt, Hercules",
+    "from": "Greek halftone, inverted (Adrien Ninet)",
+    "kind": "one-ink",
+    "photo": "photo-1552820755-733e038f86d5",
+    "credit": [
+      "Simone Pellegrini",
+      "https://unsplash.com/photos/naked-man-statue-L3QG_OBluT0"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#1f45d6",
+      "ink": "#f3e8cc",
+      "inverse": true,
+      "zoom": 1.2,
+      "ax": 0.15,
+      "ay": 0.12,
+      "keyTol": 0.2,
+      "gamma": 1.1,
+      "cell": 5,
+      "angle": 45,
+      "mis": 1
+    }
+  },
+  {
+    "id": "in-taj",
+    "name": "Dabu, the Taj",
+    "from": "Indian block-print halftone, dabu resist on indigo",
+    "kind": "one-ink",
+    "photo": "photo-1587135941948-670b381f08ce",
+    "credit": [
+      "Rowan Heuvel",
+      "https://unsplash.com/photos/taj-mahal-in-agra-at-sunset-sAB4BWrQ4Y4"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#1f2d5c",
+      "ink": "#efe6d0",
+      "inverse": true,
+      "field": true,
+      "weave": true,
+      "zoom": 1.1,
+      "ax": 0,
+      "ay": 0.16,
+      "gamma": 1,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.4
+    }
+  },
+  {
+    "id": "in-kathakali",
+    "name": "Block print, Kathakali",
+    "from": "Indian block-print halftone",
+    "kind": "one-ink",
+    "photo": "photo-1691075209051-00bf980a8a05",
+    "credit": [
+      "Anantha Krishnan",
+      "https://unsplash.com/photos/a-person-dressed-in-a-costume-and-headdress-ujWOkDY8VlI"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#9e2e1c",
+      "ink": "#f0e4c8",
+      "inverse": true,
+      "field": true,
+      "weave": true,
+      "zoom": 1.25,
+      "ax": 0.34,
+      "ay": 0.14,
+      "gamma": 1,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.2
+    }
+  },
+  {
+    "id": "in-dancer",
+    "name": "Block print, Bharatanatyam",
+    "from": "Indian block-print halftone",
+    "kind": "one-ink",
+    "photo": "photo-1783864424950-ccca6d6d52aa",
+    "credit": [
+      "Jayanth Muppaneni",
+      "https://unsplash.com/photos/woman-performing-classical-indian-dance-in-traditional-red-costume-teyOmXMPy40"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#2a221c",
+      "ink": "#e9b23a",
+      "inverse": true,
+      "field": true,
+      "weave": true,
+      "zoom": 1.1,
+      "ax": 0.18,
+      "ay": 0.1,
+      "gamma": 1,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.2
+    }
+  },
+  {
+    "id": "in-lotus",
+    "name": "Block print, lotus",
+    "from": "Indian block-print halftone",
+    "kind": "one-ink",
+    "photo": "photo-1784337619294-f62f8585b1b9",
+    "credit": [
+      "Kouji Tsuru",
+      "https://unsplash.com/photos/delicate-pink-lotus-flower-blooming-against-a-soft-background-8NCiRgfoKtE"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#f1e5cb",
+      "ink": "#a8321f",
+      "field": true,
+      "weave": true,
+      "zoom": 1.1,
+      "ax": 0.15,
+      "ay": 0.2,
+      "gamma": 1,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.4
+    }
+  },
+  {
+    "id": "in-camel",
+    "name": "Block print, camel",
+    "from": "Indian block-print halftone",
+    "kind": "one-ink",
+    "photo": "photo-1709620220232-12ecd7ca33a8",
+    "credit": [
+      "Sumit Kr Sau",
+      "https://unsplash.com/photos/a-person-riding-a-camel-in-the-desert-at-sunset-DmK8oBcHLck"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#f0dcae",
+      "ink": "#2c241d",
+      "field": true,
+      "weave": true,
+      "zoom": 1.15,
+      "ax": 0.05,
+      "ay": 0.12,
+      "keyTol": 0.16,
+      "gamma": 1,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.4
+    }
+  },
+  {
+    "id": "in-diya",
+    "name": "Block print, diya",
+    "from": "Indian block-print halftone",
+    "kind": "one-ink",
+    "photo": "photo-1574266742257-41460b7992ee",
+    "credit": [
+      "Madhav",
+      "https://unsplash.com/photos/lighted-scented-candle-uuQ-SLanlJg"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#1f2d5c",
+      "ink": "#e8a92a",
+      "inverse": true,
+      "field": true,
+      "weave": true,
+      "zoom": 1,
+      "ax": 0,
+      "ay": 0.12,
+      "gamma": 0.8,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.2
+    }
+  },
+  {
+    "id": "in-golden",
+    "name": "Block print, Golden Temple",
+    "from": "Indian block-print halftone, temples",
+    "kind": "one-ink",
+    "photo": "photo-1609947017136-9daf32a5eb16",
+    "credit": [
+      "Laurentiu Morariu",
+      "https://unsplash.com/photos/golden-temple-in-amritsar-rmvKPryg47I"
+    ],
+    "config": {
+      "screen": "pixel",
+      "ground": "#f1e6cd",
+      "ink": "#b07a12",
+      "field": true,
+      "weave": true,
+      "zoom": 1.1,
+      "ax": 0,
+      "ay": 0.2,
+      "gamma": 1,
+      "cell": 4.6,
+      "angle": 45,
+      "mis": 1.4
+    }
+  },
+  {
+    "id": "rp-gopuram",
+    "name": "Retro print, gopuram",
+    "from": "Retro print, CMYK (after Paper)",
+    "kind": "retro",
+    "photo": "photo-1671044392046-5631d81a117c",
+    "credit": [
+      "Hannes Köttner",
+      "https://unsplash.com/photos/a-tall-tower-with-a-clock-on-top-of-it-929XC28zzZg"
+    ],
+    "config": {
+      "screen": "pixel",
+      "cell": 3.2,
+      "kFrom": 0.45,
+      "contrast": 1.1,
+      "zoom": 1.05,
+      "ax": 0.15,
+      "ay": 0.08
+    }
+  },
+  {
+    "id": "rp-kathakali",
+    "name": "Retro print, Kathakali",
+    "from": "Retro print, CMYK (after Paper)",
+    "kind": "retro",
+    "photo": "photo-1691075209051-00bf980a8a05",
+    "credit": [
+      "Anantha Krishnan",
+      "https://unsplash.com/photos/a-person-dressed-in-a-costume-and-headdress-ujWOkDY8VlI"
+    ],
+    "config": {
+      "screen": "pixel",
+      "cell": 3.2,
+      "kFrom": 0.45,
+      "contrast": 1.1,
+      "zoom": 1.5,
+      "ax": 0.12,
+      "ay": 0.16
+    }
+  },
+  {
+    "id": "rp-lotus",
+    "name": "Retro print, lotus",
+    "from": "Retro print, CMYK (after Paper)",
+    "kind": "retro",
+    "photo": "photo-1784337619294-f62f8585b1b9",
+    "credit": [
+      "Kouji Tsuru",
+      "https://unsplash.com/photos/delicate-pink-lotus-flower-blooming-against-a-soft-background-8NCiRgfoKtE"
+    ],
+    "config": {
+      "screen": "pixel",
+      "cell": 3.2,
+      "kFrom": 0.45,
+      "contrast": 1.1,
+      "zoom": 1.4,
+      "ax": 0.14,
+      "ay": 0.16
+    }
+  },
+  {
+    "id": "rp-camel",
+    "name": "Retro print, camel",
+    "from": "Retro print, CMYK (after Paper)",
+    "kind": "retro",
+    "photo": "photo-1709620220232-12ecd7ca33a8",
+    "credit": [
+      "Sumit Kr Sau",
+      "https://unsplash.com/photos/a-person-riding-a-camel-in-the-desert-at-sunset-DmK8oBcHLck"
+    ],
+    "config": {
+      "screen": "pixel",
+      "cell": 3.2,
+      "kFrom": 0.45,
+      "contrast": 1.1,
+      "zoom": 1.15,
+      "ax": 0.05,
+      "ay": 0.12
+    }
+  },
+  {
+    "id": "rp-diya",
+    "name": "Retro print, diya",
+    "from": "Retro print, CMYK (after Paper)",
+    "kind": "retro",
+    "photo": "photo-1574266742257-41460b7992ee",
+    "credit": [
+      "Madhav",
+      "https://unsplash.com/photos/lighted-scented-candle-uuQ-SLanlJg"
+    ],
+    "config": {
+      "screen": "pixel",
+      "cell": 3.2,
+      "kFrom": 0.45,
+      "contrast": 1.1,
+      "zoom": 1.6,
+      "ax": 0,
+      "ay": 0.06,
+      "key": 0.16
+    }
+  },
+  {
+    "id": "rp-feather",
+    "name": "Retro print, peacock feather",
+    "from": "Retro print, CMYK (after Paper)",
+    "kind": "retro",
+    "photo": "photo-1578885564199-db62248858cf",
+    "credit": [
+      "David Holifield",
+      "https://unsplash.com/photos/teal-and-green-peafowl-feather-l0bqFaNb9LM"
+    ],
+    "config": {
+      "screen": "pixel",
+      "cell": 3.2,
+      "kFrom": 0.45,
+      "contrast": 1.1,
+      "zoom": 1.1,
+      "ax": 0.1,
+      "ay": 0.12
+    }
+  }
+]

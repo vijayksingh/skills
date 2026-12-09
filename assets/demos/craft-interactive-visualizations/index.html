@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>craft-interactive-visualizations demo</title>
+<link rel="stylesheet" href="../_shared/demo.css">
+<style>
+  .stage { display: grid; grid-template-rows: auto 150px 1fr; gap: var(--s4); }
+  .prompt { display: flex; align-items: baseline; gap: var(--s4); }
+  .prompt h1 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .prompt p { color: var(--ink-3); font-size: var(--t-sm); }
+
+  .row { position: relative; }
+  .box { position: absolute; top: 40px; width: 58px; height: 58px; border-radius: var(--r-md); display: grid; place-items: center;
+         font-family: var(--mono); font-size: var(--t-md); font-weight: 600; background: var(--surface); border: 1px solid var(--rule-strong); }
+  .box.hidden { background: var(--sunken); color: var(--ink-3); font-weight: 400; }
+  .box .i { position: absolute; bottom: -20px; font-size: 11px; font-weight: 400; color: var(--ink-3); }
+  .bracket { position: absolute; top: 122px; height: 10px; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 4px 4px; }
+  .bracket span { position: absolute; top: 12px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .bracket .lo { left: -2px; } .bracket .hi { right: -2px; }
+  .cmp { position: absolute; top: 4px; transform: translateX(-50%); }
+
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .code { padding: var(--s5); font-family: var(--mono); font-size: var(--t-sm); line-height: 30px; }
+  .code div { padding: 0 10px; border-radius: var(--r-sm); white-space: pre; color: var(--ink-2); }
+  .code div.on { background: var(--signal-soft); color: var(--ink); }
+  .code div.wrong { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+  .code div.fixed { background: var(--good-soft); color: var(--good); }
+
+  .log { padding: var(--s5); display: grid; align-content: start; gap: var(--s3); position: relative; }
+  .bars { display: grid; gap: 10px; }
+  .bars .b { display: grid; grid-template-columns: 70px 1fr 40px; align-items: center; gap: var(--s3); font-size: var(--t-xs); color: var(--ink-3); }
+  .bars .track { height: 14px; border-radius: 4px; background: var(--sunken); overflow: hidden; }
+  .bars .fill { height: 100%; background: var(--ink); border-radius: 4px; }
+  .bars .n { font-family: var(--mono); color: var(--ink); text-align: right; }
+  .note { position: absolute; left: var(--s5); right: var(--s5); bottom: var(--s5); padding: var(--s3) var(--s4); border-radius: var(--r-md); font-size: var(--t-sm); line-height: 1.4; }
+  .note.bad { background: var(--bad-soft); color: var(--bad); }
+  .note.good { background: var(--good-soft); color: var(--good); }
+
+  .cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 10; pointer-events: none; }
+  .ring { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px solid var(--signal); z-index: 9; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="bar"><span><b>craft-interactive-visualizations</b> &nbsp;·&nbsp; a Concept Game for binary search</span><span>the learner makes every move</span></div>
+  <div class="stage">
+    <div class="prompt"><h1>Find 37.</h1><p>Open a box, then throw away the half that cannot hold it.</p></div>
+    <div class="row" id="row"></div>
+    <div class="lower">
+      <div class="card code" id="code"></div>
+      <div class="card log">
+        <span class="label">boxes still in play</span>
+        <div class="bars" id="bars"></div>
+        <div class="note" id="note"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<svg class="cursor" id="cursor" viewBox="0 0 22 22"><path d="M3 2 L3 18 L7.5 14 L10.5 20.5 L13 19.4 L10 13 L16 13 Z" fill="var(--ink)" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<div class="ring" id="ring"></div>
+<script type="module">
+import { play, seg, mix, ease, spring } from "../_shared/demo.js";
+
+const values = [3, 8, 12, 15, 19, 23, 26, 29, 31, 37, 41, 44, 50, 57, 62, 70];
+const W = 58, GAP = 9, X0 = (1136 - (16 * W + 15 * GAP)) / 2;
+const bx = (i) => X0 + i * (W + GAP);
+const row = document.getElementById("row");
+const boxes = values.map((v, i) => {
+  const el = document.createElement("div");
+  el.className = "box hidden"; el.style.left = `${bx(i)}px`;
+  el.innerHTML = `<span class="v">?</span><span class="i">${i}</span>`;
+  row.appendChild(el); return el;
+});
+const bracket = document.createElement("div");
+bracket.className = "bracket"; bracket.innerHTML = '<span class="lo">lo</span><span class="hi">hi</span>';
+row.appendChild(bracket);
+const cmp = document.createElement("span");
+cmp.className = "tag cmp"; row.appendChild(cmp);
+
+const code = ["while (lo <= hi) {", "  const mid = (lo + hi) >> 1", "  if (a[mid] === x) return mid", "  if (a[mid] < x) lo = mid + 1", "  else hi = mid", "}"];
+const codeEl = document.getElementById("code");
+codeEl.innerHTML = code.map((l) => `<div>${l}</div>`).join("");
+const lines = [...codeEl.children];
+
+const barsEl = document.getElementById("bars");
+const steps = [["start", 16], ["look 1", 8], ["look 2", 3], ["look 3", 1]];
+barsEl.innerHTML = steps.map(([k]) => `<div class="b"><span>${k}</span><div class="track"><div class="fill"></div></div><span class="n"></span></div>`).join("");
+const bars = [...barsEl.children];
+const note = document.getElementById("note");
+const cursor = document.getElementById("cursor"), ring = document.getElementById("ring");
+
+// Screen positions (page coordinates) the pointer travels between.
+const rowTop = 56 + 32 + 33 + 16; // bar + padding + prompt + gap
+const at = (i) => [32 + bx(i) + W / 2, rowTop + 40 + W / 2];
+const path = [
+  [0, [600, 600]], [600, [600, 600]], [1300, at(7)],     // open box 7
+  [2100, at(7)], [2700, at(3)],                          // throw away left half
+  [3600, at(3)], [4200, at(11)],                         // open box 11
+  [4900, at(11)], [5500, at(13)],                        // keep 44 by mistake (hi = mid)
+  [6700, at(13)], [7200, at(11)],                        // throw 44 away too
+  [7700, at(11)], [8300, at(9)],                         // open box 9
+  [8700, at(9)], [9300, [at(9)[0] + 60, at(9)[1] + 90]],  // move aside so 37 reads
+  [12000, [at(9)[0] + 60, at(9)[1] + 90]],
+];
+const clicks = [1300, 2700, 4200, 5500, 7200, 8300];
+const pointer = (t) => {
+  for (let k = 1; k < path.length; k++) {
+    const [t1, p1] = path[k], [t0, p0] = path[k - 1];
+    if (t <= t1) { const p = ease.inOut(seg(t, t0, t1 - t0)); return [mix(p0[0], p1[0], p), mix(p0[1], p1[1], p)]; }
+  }
+  return path.at(-1)[1];
+};
+const pop = spring({ stiffness: 420, damping: 24 });
+
+function render(t) {
+  // pointer + click ring
+  const [px, py] = pointer(t);
+  cursor.style.transform = `translate(${px - 3}px, ${py - 2}px)`;
+  const last = clicks.filter((c) => c <= t).at(-1);
+  const rp = last === undefined ? 1 : seg(t, last, 400);
+  ring.style.opacity = 1 - rp; ring.style.transform = `translate(${px}px, ${py}px) scale(${0.4 + rp})`;
+
+  // which boxes are open, thrown away, found
+  const opened = { 7: 1300, 11: 4200, 9: 8300 };
+  boxes.forEach((el, i) => {
+    const o = opened[i];
+    const flip = o === undefined ? 0 : seg(t, o, 260);
+    const showFace = flip >= 0.5;
+    el.classList.toggle("hidden", !showFace);
+    el.querySelector(".v").textContent = showFace ? values[i] : "?";
+    let gone = 0;
+    if (i <= 7) gone = ease.out(seg(t, 2700, 300));
+    if (i >= 12) gone = ease.out(seg(t, 5500, 300));
+    if (i === 11) gone = ease.out(seg(t, 7200, 300));
+    const found = i === 9 && t >= 8560;
+    const s = found ? 1 + 0.08 * Math.sin(Math.PI * Math.min(1, pop(t - 8560) )) : 1;
+    el.style.transform = `translateY(${gone * 10}px) scaleX(${Math.abs(1 - 2 * flip) || 0.02}) scale(${s})`;
+    el.style.opacity = 1 - gone * 0.78;
+    el.style.background = found ? "var(--good)" : "";
+    el.style.color = found ? "#fff" : "";
+    el.style.borderColor = found ? "var(--good)" : "";
+  });
+
+  // lo/hi bracket springs to the range still in play
+  const lo = t < 2850 ? 0 : 8;
+  const hiTarget = t < 5650 ? 15 : t < 7350 ? 11 : 10;
+  const hiFrom = t < 5650 ? 15 : t < 7350 ? 15 : 11;
+  const hiStart = t < 7350 ? 5650 : 7350;
+  const hi = mix(hiFrom, hiTarget, Math.min(1.04, pop(t - hiStart)));
+  const loX = mix(0, lo, Math.min(1.04, pop(t - 2850)));
+  bracket.style.left = `${bx(loX)}px`; bracket.style.width = `${bx(hi) + W - bx(loX)}px`;
+
+  // comparison tag over the open box
+  const tags = [[1560, 2700, 7, "29 < 37", "bad"], [4460, 5500, 11, "44 > 37", "bad"], [8560, 99999, 9, "found in 3 looks", "good"]];
+  const tg = tags.find(([a, b]) => t >= a && t < b);
+  cmp.style.opacity = tg ? 1 : 0;
+  if (tg) { cmp.textContent = tg[3]; cmp.className = `tag cmp ${tg[4]}`; cmp.style.left = `${bx(tg[2]) + W / 2}px`; }
+
+  // code panel follows the same state
+  const active = t < 1300 ? 0 : t < 1560 ? 1 : t < 2700 ? 2 : t < 4200 ? 3 : t < 4460 ? 1 : t < 5500 ? 2 : t < 7200 ? 4 : t < 8300 ? 4 : 2;
+  lines.forEach((l, i) => { l.className = i === active ? "on" : ""; });
+  if (t >= 5500 && t < 7200) { lines[4].className = "wrong"; }
+  if (t >= 7200) { lines[4].textContent = "  else hi = mid - 1"; if (t < 8300) lines[4].className = "fixed"; }
+  else lines[4].textContent = "  else hi = mid";
+
+  // range bars
+  const counts = [16, t >= 2850 ? 8 : null, t >= 7350 ? 3 : t >= 5650 ? 4 : null, t >= 8560 ? 1 : null];
+  bars.forEach((b, i) => {
+    const n = counts[i];
+    b.style.opacity = n === null ? 0.35 : 1;
+    b.querySelector(".fill").style.width = `${((n ?? 0) / 16) * 100}%`;
+    b.querySelector(".fill").style.background = i === 2 && t < 7350 ? "var(--bad)" : "var(--ink)";
+    b.querySelector(".n").textContent = n ?? "";
+  });
+
+  // notes
+  if (t >= 5650 && t < 7350) { note.className = "note bad"; note.textContent = "44 is already ruled out, but hi = mid kept it in play. When the last box left is too big, this loop never ends."; note.style.opacity = 1; }
+  else if (t >= 8700) { note.className = "note good"; note.textContent = "Each look throws away half of what is left: 16 → 8 → 3 → 1. Sixteen boxes never need more than four looks."; note.style.opacity = seg(t, 8700, 250); }
+  else note.style.opacity = 0;
+}
+
+play({ duration: 12000, poster: 10500, render });
+</script>
+</body>
+</html>
