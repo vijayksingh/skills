@@ -1,107 +1,26 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>coding-craftsman demo</title>
-<link rel="stylesheet" href="../_shared/demo.css">
-<style>
-  .stage { padding: 0; }
-  .box { position: absolute; }
-  .box header { position: absolute; left: 20px; top: 20px; display: flex; gap: var(--s3); align-items: center; white-space: nowrap; }
-  .ln { position: absolute; left: 0; top: 0; height: 28px; display: flex; align-items: center; gap: 12px; white-space: pre; font-family: var(--mono); font-size: 14px; color: var(--ink); }
-  .ln .k { width: 22px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 700; font-family: var(--sans); }
-  .ln .k.C { background: var(--good-soft); color: var(--good); }
-  .ln .k.A { background: var(--signal-soft); color: var(--signal); }
-  .ln .k.N { background: transparent; }
-  .ln .muted { color: var(--ink-3); }
-  .legend { position: absolute; right: 32px; top: 24px; display: flex; gap: var(--s4); font-size: var(--t-xs); color: var(--ink-2); }
-  .legend span { display: inline-flex; gap: 6px; align-items: center; }
-  .rules { position: absolute; left: 32px; right: 32px; bottom: 40px; display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
-  .rules .tag { font-family: var(--mono); font-weight: 500; background: var(--surface); border: 1px solid var(--rule); color: var(--ink-2); }
-  .rules p { margin-left: auto; font-size: var(--t-xs); color: var(--ink-2); }
-</style>
-</head>
-<body>
-<div class="frame">
-  <div class="bar"><span><b>coding-craftsman</b> &nbsp;·&nbsp; reviewing <span class="mono">checkout.ts</span></span><span>actions · calculations · data</span></div>
-  <div class="stage" id="stage">
-    <div class="legend" id="legend"><span><i class="tag good" style="height:20px;padding:0 7px">C</i>calculation: pure</span><span><i class="tag signal" style="height:20px;padding:0 7px">A</i>action: talks to the world</span></div>
-    <div class="card box" id="whole"></div>
-    <div class="card box" id="core"><header><span class="tag good">functional core</span><span class="label">pure, tested with plain values</span></header></div>
-    <div class="card box" id="shell"><header><span class="tag signal">imperative shell</span><span class="label">side effects at the edge</span></header></div>
-    <div class="rules" id="rules">
-      <span class="tag">gs-actions-calculations-data</span><span class="tag">fcis-pure-domain</span><span class="tag">fcis-shell-boundaries</span>
-      <p>priceOrder() needs no Stripe, database or email mock to test.</p>
-    </div>
-  </div>
-</div>
-<script type="module">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../_shared/demo.css"><style>
+.q { --h: 140; --c: 0.09; }
+.ln { position: absolute; left: 0; top: 0; height: 40px; padding: 0 16px; display: flex; align-items: center; font: 400 19px var(--mono); white-space: pre; color: var(--ink); }
+.ln.act { color: #fff; }
+.head { position: absolute; top: 236px; font: 600 28px var(--display); letter-spacing: -0.02em; color: var(--ink); opacity: 0; }
+.head small { display: block; margin-top: 6px; font: 400 20px var(--sans); letter-spacing: 0; color: var(--muted); }
+</style></head><body><div class="q"><div class="lattice"></div>
+<div class="q-head"><div class="q-title">Calculations in, <em>actions</em> out.</div></div>
+<div class="head" id="h1" style="left:72px">functional core<small>pure, tested with plain values</small></div>
+<div class="head" id="h2" style="left:640px">imperative shell<small>talks to the world</small></div>
+<div id="code"></div>
+</div><script type="module">
 import { play, seg, mix, ease } from "../_shared/demo.js";
-
-const stage = document.getElementById("stage");
-// [text, kind, where it ends up: [box, row] | null (stays as frame)]
-const src = [
-  ["async function processOrder(cart, user) {", "N", ["shell", 0]],
-  ['  if (!cart.items.length) throw new Error("empty")', "C", ["core", 1]],
-  ["  let total = 0", "C", ["core", 2]],
-  ["  for (const i of cart.items) total += i.price * i.qty", "C", ["core", 3]],
-  ["  if (user.isPremium) total *= 0.9", "C", ["core", 4]],
-  ["  const tax = total * TAX_RATE[user.region]", "C", ["core", 5]],
-  ["  await stripe.charge(user.card, total + tax)", "A", ["shell", 2]],
-  ["  await db.orders.insert({ cart, total, tax })", "A", ["shell", 3]],
-  ['  await email.send(user.email, "Thanks!")', "A", ["shell", 4]],
-  ["  return { total, tax }", "N", ["core", 6]],
-  ["}", "N", ["shell", 5]],
-];
-const added = [
-  ["function priceOrder(cart, user) {", ["core", 0]],
-  ["}", ["core", 7]],
-  ["  const { total, tax } = priceOrder(cart, user)", ["shell", 1]],
-];
-
-const ROW = 30;
-const geo = {
-  whole: { x: 32, y: 72, w: 1136, h: 410, codeX: 72, codeY: 112 },
-  core:  { x: 32, y: 72, w: 556, h: 410, codeX: 52, codeY: 140 },
-  shell: { x: 612, y: 72, w: 556, h: 410, codeX: 632, codeY: 140 },
-};
-for (const [id, g] of Object.entries(geo)) Object.assign(document.getElementById(id).style, { left: `${g.x}px`, top: `${g.y}px`, width: `${g.w}px`, height: `${g.h}px` });
-
-const make = (text, kind) => {
-  const el = document.createElement("div");
-  el.className = "ln";
-  el.innerHTML = `<span class="k ${kind}">${kind === "N" ? "" : kind}</span><span>${text.replace(/</g, "&lt;")}</span>`;
-  stage.appendChild(el); return el;
-};
-const lines = src.map(([text, kind, to], i) => ({ el: make(text, kind), kind, from: [geo.whole.codeX, geo.whole.codeY + i * ROW], to: [geo[to[0]].codeX, geo[to[0]].codeY + to[1] * ROW] }));
-const extra = added.map(([text, to]) => ({ el: make(text, "N"), to: [geo[to[0]].codeX, geo[to[0]].codeY + to[1] * ROW] }));
-
-const TAG0 = 700, TAG = 330, MOVE = 4300;
-
+const src = [["let total = sum(cart.items)", 0], ["if (user.isPremium) total *= 0.9", 0], ["await stripe.charge(card, total)", 1], ["const tax = total * rate(region)", 0], ["await db.orders.insert(order)", 1], ["await email.send(user, \"Thanks\")", 1]];
+const code = document.getElementById("code"); let nc = 0, na = 0;
+const lines = src.map(([s, act], i) => { const el = document.createElement("div"); el.className = "ln paper"; el.textContent = s; code.appendChild(el);
+  const to = act ? [640, 330 + (na++) * 56] : [72, 330 + (nc++) * 56]; return { el, act, from: [260, 210 + i * 56], to }; });
 function render(t) {
-  lines.forEach((l, i) => {
-    const k = l.el.firstChild;
-    const tp = l.kind === "N" ? 0 : ease.out(seg(t, TAG0 + (i - 1) * TAG, 220));
-    k.style.opacity = tp; k.style.transform = `scale(${0.6 + 0.4 * tp})`;
-    const mp = ease.inOut(seg(t, MOVE + i * 45, 900));
-    l.el.style.transform = `translate(${mix(l.from[0], l.to[0], mp)}px, ${mix(l.from[1], l.to[1], mp)}px)`;
-  });
-  extra.forEach((e, i) => {
-    const p = ease.out(seg(t, MOVE + 1200 + i * 250, 300));
-    e.el.style.opacity = p;
-    e.el.style.transform = `translate(${e.to[0]}px, ${e.to[1] + (1 - p) * 6}px)`;
-    e.el.querySelector("span + span").style.color = i === 2 || i === 0 ? "var(--ink)" : "";
-  });
-  const split = ease.inOut(seg(t, MOVE - 100, 700));
-  document.getElementById("whole").style.opacity = 1 - split;
-  for (const id of ["core", "shell"]) { const b = document.getElementById(id); b.style.opacity = split; b.style.transform = `scale(${0.98 + 0.02 * split})`; }
-  document.getElementById("legend").style.opacity = 1 - split;
-  const r = ease.out(seg(t, MOVE + 2100, 400));
-  const rules = document.getElementById("rules");
-  rules.style.opacity = r; rules.style.transform = `translateY(${(1 - r) * 8}px)`;
+  lines.forEach((l, i) => { const tag = t > 900 + i * 180;
+    if (l.act) { l.el.className = "ln " + (tag ? "slab act" : "paper"); }
+    const p = ease.inOut(seg(t, 2600 + i * 70, 1100));
+    l.el.style.transform = "translate(" + mix(l.from[0], l.to[0], p) + "px," + mix(l.from[1], l.to[1], p) + "px)"; });
+  for (const id of ["h1", "h2"]) { const h = document.getElementById(id), p = ease.out(seg(t, 3600, 600)); h.style.opacity = p; h.style.transform = "translateY(" + (1 - p) * 8 + "px)"; }
 }
-
-play({ duration: 10500, poster: 9500, render });
-</script>
-</body>
-</html>
+play({ duration: 8000, poster: 7300, render });
+</script></body></html>

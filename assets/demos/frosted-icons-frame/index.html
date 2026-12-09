@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../_shared/demo.css"><style>.q { --h: 262; } .slot { position: absolute; width: 200px; height: 200px; border-radius: 16px; box-shadow: 0 4px 0 var(--hairline), 0 14px 24px -18px oklch(0 0 0 / .45); background: var(--card); }</style></head><body><div class="q"><div class="lattice"></div>
+<div class="q-head"><div class="q-title">Icons that <em>act out</em> the click.</div><div class="q-line">Frosted glass, or drawn by hand in paper and ink. Recorded at real speed.</div></div>
+<div id="slots"></div>
+</div><script type="module">
+import { play } from "../_shared/demo.js";
+const xs = [96, 368, 640, 912]; const slots = document.getElementById("slots");
+for (const y of [214, 438]) for (const x of xs) slots.insertAdjacentHTML("beforeend", '<div class="slot" style="left:' + x + "px;top:" + y + 'px;transform:scale(.9);transform-origin:0 0"></div>');
+play({ duration: 40, poster: 0, render() {} });
+</script></body></html>

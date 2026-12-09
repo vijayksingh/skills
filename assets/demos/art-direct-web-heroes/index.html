@@ -1,142 +1,21 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>art-direct-web-heroes demo</title>
-<link rel="stylesheet" href="../_shared/demo.css">
-<style>
-  .site { position: absolute; inset: 20px 32px 72px; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--rule); box-shadow: var(--lift); }
-  .nav { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 28px; padding: 0 32px; font-size: 14px; z-index: 3; }
-  .nav b { font-size: 16px; margin-right: auto; letter-spacing: -0.01em; }
-  .hero { position: absolute; inset: 0; }
-
-  /* Before: the generic version */
-  #before { background: #0e0b1f; color: #fff; }
-  #before .nav { color: rgba(255,255,255,.75); }
-  #before .blob { position: absolute; width: 620px; height: 620px; right: -80px; top: -120px; border-radius: 50%;
-                  background: radial-gradient(circle at 30% 30%, #a855f7, #6366f1 45%, #0ea5e9 70%, transparent 72%); filter: blur(40px); opacity: .85; }
-  #before h1 { position: absolute; left: 64px; top: 150px; font-size: 54px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; width: 520px; }
-  #before p { position: absolute; left: 64px; top: 290px; width: 440px; font-size: 18px; color: rgba(255,255,255,.65); line-height: 1.5; }
-  #before .cta { position: absolute; left: 64px; top: 380px; height: 46px; padding: 0 22px; border-radius: 999px; background: linear-gradient(90deg,#a855f7,#6366f1); display: flex; align-items: center; font-weight: 600; }
-  #before .dash { position: absolute; right: 56px; top: 150px; width: 400px; height: 270px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); padding: 18px; display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
-  #before .dash i { border-radius: 8px; background: rgba(255,255,255,.1); }
-  #before .dash i:nth-child(4) { grid-column: span 3; background: linear-gradient(180deg, rgba(168,85,247,.5), rgba(99,102,241,.1)); }
-
-  /* After: the art-directed version, in the product's own palette */
-  #after { background: #f4f1ea; color: #14202b; }
-  #after .nav { color: #4c5a66; border-bottom: 1px solid #ddd7ca; }
-  #after .type { position: absolute; left: 64px; top: 120px; width: 360px; }
-  #after h1 { font-family: Georgia, "Iowan Old Style", serif; font-weight: 400; font-size: 60px; line-height: 1.02; letter-spacing: -0.02em; }
-  #after p { margin-top: 22px; font-size: 16px; line-height: 1.55; color: #4c5a66; }
-  #after .cta { margin-top: 26px; display: inline-flex; height: 42px; align-items: center; padding: 0 18px; border: 1.5px solid #14202b; border-radius: 6px; font-weight: 600; font-size: 14px; }
-  #after .ev { position: absolute; left: 64px; bottom: 28px; font-family: var(--mono); font-size: 11px; color: #7b8691; letter-spacing: .02em; }
-  #after svg { position: absolute; left: 460px; top: 76px; width: 640px; height: 430px; overflow: visible; }
-  #after svg text { font-family: var(--mono); font-size: 11px; fill: #7b8691; }
-
-  .gate { position: absolute; right: 56px; bottom: 56px; width: 300px; padding: var(--s4) var(--s5); z-index: 5; display: grid; gap: 8px; }
-  .gate .q { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
-  .gate .r { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-  .gate.strip { left: 32px; right: 32px; bottom: 16px; width: auto; height: 44px; padding: 0 var(--s5); display: flex; align-items: center; gap: var(--s5); }
-  .gate.strip .q { flex: 1; white-space: nowrap; }
-  .gate.strip .q br { display: none; }
-  .gate.strip .r { gap: 8px; }
-</style>
-</head>
-<body>
-<div class="frame">
-  <div class="bar"><span><b>art-direct-web-heroes</b> &nbsp;·&nbsp; hero for a tide-prediction API</span><span>illustration of the skill's standard · artwork drawn in SVG</span></div>
-  <div class="stage" style="padding:0">
-    <div class="site">
-      <div class="hero" id="before">
-        <div class="nav"><b>Tidewise</b><span>Product</span><span>Docs</span><span>Pricing</span><span>Sign in</span></div>
-        <div class="blob"></div>
-        <h1>The future of ocean data</h1>
-        <p>AI-powered insights for the next generation of marine apps.</p>
-        <div class="cta">Get started</div>
-        <div class="dash"><i></i><i></i><i></i><i></i></div>
-      </div>
-      <div class="hero" id="after">
-        <div class="nav"><b>Tidewise</b><span>Docs</span><span>Stations</span><span>Pricing</span><span>Sign in</span></div>
-        <div class="type">
-          <h1 id="thesis">Every tide is a sum.</h1>
-          <p>Tidewise predicts water level from the harmonic constituents measured at each station. One request, any station, any hour.</p>
-          <span class="cta">Read the API</span>
-        </div>
-        <svg id="art" viewBox="0 0 700 470"></svg>
-        <div class="ev">example station · amplitudes illustrative · metres above MLLW</div>
-      </div>
-    </div>
-    <div class="card gate" id="gate"></div>
-  </div>
-</div>
-<script type="module">
-import { play, seg, ease } from "../_shared/demo.js";
-
-// Four main tidal constituents: name, period in hours, amplitude (illustrative).
-const cons = [["M2", 12.42, 0.58], ["K1", 23.93, 0.37], ["O1", 25.82, 0.23], ["S2", 12.0, 0.13]];
-const phase = [0.3, 1.1, 2.0, 0.7];
-const HOURS = 48, W = 540, X = 40;
-const svg = document.getElementById("art");
-const wave = (k, h) => cons[k][2] * Math.cos((2 * Math.PI * h) / cons[k][1] + phase[k]);
-const sum = (h) => cons.reduce((s, _, k) => s + wave(k, h), 0);
-const pts = (fn, y0, scale) => Array.from({ length: 241 }, (_, i) => { const h = (i / 240) * HOURS; return `${(X + (i / 240) * W).toFixed(1)},${(y0 - fn(h) * scale).toFixed(1)}`; }).join(" ");
-
-let html = "";
-cons.forEach(([name, period], k) => {
-  const y0 = 40 + k * 50;
-  html += `<line x1="${X}" x2="${X + W}" y1="${y0}" y2="${y0}" stroke="#ddd7ca"/>`;
-  html += `<polyline class="w" points="${pts((h) => wave(k, h), y0, 30)}" fill="none" stroke="#14202b" stroke-width="1.2"/>`;
-  html += `<text x="${X - 36}" y="${y0 + 4}">${name}</text><text x="${X + W + 10}" y="${y0 + 4}">${period.toFixed(2)} h</text>`;
-});
-html += `<text class="plus" x="${X}" y="248" style="font-size:16px;fill:#14202b">=</text>`;
-const SY = 350;
-html += `<line x1="${X}" x2="${X + W}" y1="${SY}" y2="${SY}" stroke="#ddd7ca"/>`;
-for (let d = 0; d <= 2; d++) html += `<line x1="${X + (d * 24 / HOURS) * W}" x2="${X + (d * 24 / HOURS) * W}" y1="${SY - 90}" y2="${SY + 88}" stroke="#ddd7ca" stroke-dasharray="2 4"/><text x="${X + (d * 24 / HOURS) * W + 4}" y="${SY + 104}">${["Mon 00:00", "Tue 00:00", "Wed 00:00"][d]}</text>`;
-html += `<polyline id="sum" points="${pts(sum, SY, 62)}" fill="none" stroke="#0a6e8a" stroke-width="3" stroke-linejoin="round"/>`;
-// mark the one high water that matters: the evidence layer
-// highest local maximum away from the edges
-let hi = 0, best = -Infinity;
-for (let i = 5; i <= 235; i++) { const h = (i / 240) * HOURS, v = sum(h); if (v >= sum(h - 0.2) && v >= sum(h + 0.2) && v > best) { best = v; hi = i; } }
-const hh = (hi / 240) * HOURS, hx = X + (hi / 240) * W, hy = SY - sum(hh) * 62;
-html += `<g id="mark"><circle cx="${hx}" cy="${hy}" r="5" fill="#c2410c"/><line x1="${hx}" x2="${hx}" y1="${hy - 10}" y2="${hy - 40}" stroke="#c2410c"/><text x="${hx + 6}" y="${hy - 32}" style="fill:#c2410c">high water ${(sum(hh) + 1.1).toFixed(2)} m</text></g>`;
-svg.innerHTML = html;
-const waves = [...svg.querySelectorAll(".w")], sumLine = document.getElementById("sum"), mark = document.getElementById("mark");
-for (const p of [...waves, sumLine]) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.len = L; }
-
-const gate = document.getElementById("gate");
-const checks = ["Belonging", "Specificity", "Meaning"];
-const SWITCH = 3600;
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../_shared/demo.css"><style>.q { --h: 205; --c: 0.12; } svg { position: absolute; left: 0; top: 0; }
+.lab { position: absolute; left: 72px; font: 400 16px var(--mono); color: var(--faint); }</style></head><body><div class="q"><div class="lattice"></div>
+<div class="q-head"><div class="q-title">Every tide is a <em>sum</em>.</div><div class="q-line">A hero built from its subject. Rename the product and it stops working.</div></div>
+<div class="lab" style="top:226px">M2</div><div class="lab" style="top:264px">S2</div><div class="lab" style="top:302px">K1</div><div class="lab" style="top:340px">O1</div>
+<svg width="1200" height="675" id="s"></svg>
+<div class="pill" style="position:absolute;left:72px;top:590px">high water 2.08 m</div>
+</div><script type="module">
+import { play, seg, mix, ease } from "../_shared/demo.js";
+const parts = [[1.0, 1.0, 0.0], [0.45, 2.0, 1.1], [0.3, 0.5, 2.0], [0.18, 3.1, 0.4]];
+const s = document.getElementById("s"), X0 = 128, X1 = 1128, N = 240, ys = [236, 274, 312, 350];
+const path = (f, y0, amp) => { let d = ""; for (let k = 0; k <= N; k++) { const u = k / N, x = mix(X0, X1, u); d += (k ? "L" : "M") + x.toFixed(1) + " " + (y0 - amp * f(u * Math.PI * 4)).toFixed(1); } return d; };
+const mk = (w, c) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-width", w); p.setAttribute("stroke", c); s.appendChild(p); return p; };
+const thin = parts.map(() => mk(1.6, "var(--soft)")), sum = mk(4, "var(--fill)");
 function render(t) {
-  const sw = ease.inOut(seg(t, SWITCH, 700));
-  document.getElementById("before").style.opacity = 1 - sw;
-  const after = document.getElementById("after");
-  after.style.opacity = sw;
-  after.style.clipPath = `inset(0 ${(1 - sw) * 100}% 0 0)`;
-
-  waves.forEach((w, k) => { const p = ease.out(seg(t, SWITCH + 700 + k * 350, 1000)); w.style.strokeDashoffset = w.dataset.len * (1 - p); });
-  const sp = ease.inOut(seg(t, SWITCH + 2300, 1500));
-  sumLine.style.strokeDashoffset = sumLine.dataset.len * (1 - sp);
-  svg.querySelector(".plus").style.opacity = ease.out(seg(t, SWITCH + 2100, 300));
-  mark.style.opacity = ease.out(seg(t, SWITCH + 3900, 300));
-  const th = ease.out(seg(t, SWITCH + 500, 600));
-  document.getElementById("thesis").style.opacity = th;
-  document.getElementById("thesis").style.transform = `translateY(${(1 - th) * 8}px)`;
-
-  const isAfter = t >= SWITCH + 4300;
-  const isBefore = t >= 900 && t < SWITCH;
-  gate.className = isAfter ? "card gate strip" : "card gate";
-  gate.style.opacity = isBefore ? ease.out(seg(t, 900, 300)) : isAfter ? ease.out(seg(t, SWITCH + 4300, 300)) : 0;
-  const answer = isAfter ? "No: only a tide looks like this." : "Yes. It could sell any product.";
-  gate.innerHTML = `<span class="label">anti-slop gate</span><div class="q">Swap test: rename the product. Does the hero still work?<br> <b style="color:${isAfter ? "var(--good)" : "var(--bad)"}">${answer}</b></div>` +
-    checks.map((c, i) => {
-      const at = (isAfter ? SWITCH + 4500 : 1500) + i * 300;
-      const on = t >= at;
-      return `<div class="r"><span>${c}</span><span class="tag ${isAfter ? "good" : "bad"}" style="opacity:${on ? 1 : 0}">${isAfter ? "pass" : "fail"}</span></div>`;
-    }).join("");
+  parts.forEach(([a, f, ph], i) => { thin[i].setAttribute("d", path((x) => Math.sin(f * x + ph), ys[i], 11)); thin[i].setAttribute("opacity", ease.out(seg(t, 300 + i * 250, 500))); });
+  const total = (x) => parts.reduce((acc, [a, f, ph]) => acc + a * Math.sin(f * x + ph), 0) / 1.6;
+  sum.setAttribute("d", path(total, 480, 70)); sum.setAttribute("pathLength", 1); sum.setAttribute("stroke-dasharray", "1 1");
+  sum.setAttribute("stroke-dashoffset", 1 - ease.inOut(seg(t, 1700, 2600)));
 }
-
-play({ duration: 11000, poster: 10500, render });
-</script>
-</body>
-</html>
+play({ duration: 7500, poster: 6800, render });
+</script></body></html>

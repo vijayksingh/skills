@@ -1,148 +1,41 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>playground-craft demo</title>
-<link rel="stylesheet" href="../_shared/demo.css">
-<style>
-  .stage { padding: 0; }
-  .ipad { position: absolute; left: 32px; top: 28px; width: 720px; height: 540px; border-radius: 34px; background: #1d1d1b; box-shadow: var(--lift); }
-  .screen { position: absolute; left: 14px; top: 14px; width: 692px; height: 512px; border-radius: 22px; overflow: hidden; background: #e9e6dc; }
-  .toolbar { position: absolute; left: 0; top: 0; right: 0; height: 40px; display: flex; align-items: center; padding: 0 16px; gap: 10px; background: #f3f1ea; border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
-  .toolbar .title { font-weight: 600; color: var(--ink); }
-  .toolbar .sp { flex: 1; }
-  .tool { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-2); }
-  .more { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--rule-strong); font-size: 12px; display: grid; place-items: center; background: var(--surface); }
-  .panel { position: absolute; left: 0; top: 40px; width: 98px; height: 472px; background: #f3f1ea; border-right: 1px solid var(--rule); padding: 14px 10px; display: grid; gap: 14px; align-content: start; }
-  .panel .grp { display: grid; gap: 6px; }
-  .panel .lab { font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
-  .panel .opt { height: 26px; border-radius: 7px; border: 1px solid var(--rule-strong); background: var(--surface); display: grid; place-items: center; font-size: 11px; color: var(--ink-2); }
-  .panel .opt.on { border-color: var(--ink); color: var(--ink); }
-  .page { position: absolute; background: #fbfaf6; border-radius: 4px; box-shadow: 0 1px 0 var(--rule), 0 8px 24px rgba(27,27,25,.08); }
-  .page svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .measure { position: absolute; border: 1.5px dashed var(--signal); border-radius: 4px; pointer-events: none; }
-  .measure span { position: absolute; left: 6px; top: 6px; font: 600 12px var(--mono); color: var(--signal); background: var(--signal-soft); padding: 2px 6px; border-radius: 4px; }
-  .touch { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(27,27,25,.18); border: 2px solid rgba(27,27,25,.35); }
-  .side { position: absolute; left: 784px; top: 28px; width: 384px; display: grid; gap: 18px; }
-  .meter { display: grid; gap: 10px; padding: 18px; }
-  .row { display: grid; grid-template-columns: 1fr 56px; gap: 4px 10px; align-items: center; font-size: var(--t-sm); color: var(--ink-2); }
-  .row b { font: 600 var(--t-md) var(--mono); color: var(--ink); text-align: right; }
-  .track { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--sunken); overflow: hidden; }
-  .fill { height: 100%; border-radius: 5px; }
-  .quote { padding: 16px 18px; font-size: var(--t-sm); line-height: 1.45; color: var(--ink-2); }
-  .quote q { color: var(--ink); }
-  .probe { padding: 16px 18px; display: grid; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; }
-  .rule { padding: 4px 4px 0; font-size: var(--t-sm); color: var(--ink); line-height: 1.45; }
-</style>
-</head>
-<body>
-<div class="frame">
-  <div class="bar"><span><b>playground-craft</b> &nbsp;·&nbsp; a handwriting practice page on an iPad</span><span>measured, then moved</span></div>
-  <div class="stage">
-    <div class="ipad"><div class="screen" id="screen">
-      <div class="toolbar"><span class="title">Practice</span><span class="sp"></span>
-        <span class="tool">↶</span><span class="tool">⌫</span><span class="more" id="more">More</span></div>
-      <div class="panel" id="panel">
-        <div class="grp"><div class="lab">Guide</div><div class="opt on">dotted</div><div class="opt">solid</div><div class="opt">none</div></div>
-        <div class="grp"><div class="lab">Pen</div><div class="opt on">pencil</div><div class="opt">fineliner</div><div class="opt">nib</div></div>
-        <div class="grp"><div class="lab">Size</div><div class="opt">S</div><div class="opt on">M</div><div class="opt">L</div></div>
-      </div>
-      <div class="page" id="page"><svg viewBox="0 0 640 399" preserveAspectRatio="xMidYMid meet" id="sheet">
-        <g font-family="Georgia, serif" font-style="italic" font-size="26" fill="#4f4e49" id="abc"></g>
-        <circle id="ring" cx="0" cy="0" r="19" fill="none" stroke="#c8402c" stroke-width="2.2" opacity="0"/>
-        <g id="rules" stroke="#cfcdc4"></g>
-        <path id="g" d="M44.1 18.3L43.8 17.4L43.1 16.7L42.5 15.9L41.8 15.4L41.1 14.8L40.3 14.4L39.3 14.1L38.1 14.0L36.9 14.0L35.8 14.3L34.7 14.6L33.9 15.0L33.0 15.5L32.2 16.0L31.5 16.5L30.7 17.1L30.0 17.7L29.3 18.3L28.6 18.9L28.0 19.6L27.4 20.3L26.7 21.0L26.1 21.7L25.5 22.3L25.0 23.1L24.4 23.8L23.8 24.6L23.3 25.5L22.8 26.3L22.4 27.2L21.9 28.0L21.5 28.9L21.1 29.8L20.8 30.9L20.5 31.8L20.3 32.9L20.0 33.9L19.8 35.0L19.7 36.1L19.5 37.2L19.4 38.4L19.5 39.6L19.8 40.7L20.2 41.6L20.7 42.5L21.3 43.1L22.0 43.7L23.0 44.1L24.1 44.3L25.4 44.4L26.5 44.3L27.7 44.1L28.6 43.8L29.5 43.4L30.5 42.9L31.4 42.5L32.2 41.9L33.0 41.3L33.7 40.7L34.4 40.0L35.2 39.4L35.9 38.8L36.6 38.3L37.3 37.7L38.0 37.0L38.6 36.3L39.3 35.5L39.8 34.8L40.4 34.0L40.9 33.3L41.4 32.5L41.9 31.7L42.3 30.8L42.8 30.0L43.3 29.1L43.7 28.3L44.1 27.4L44.5 26.5L44.8 25.5L44.3 24.7L44.9 25.3L44.6 26.3L44.2 27.2L43.8 28.0L43.4 28.9L42.9 29.7L42.5 30.6L42.1 31.5L41.9 32.5L41.6 33.6L41.4 34.7L41.1 35.8L40.9 36.9L40.7 38.0L40.5 39.1L40.4 40.2L40.5 41.4L40.4 42.5L40.1 43.5L39.8 44.6L39.5 45.7L39.1 46.8L38.8 47.8L38.5 48.9L38.2 49.9L38.0 51.0L37.7 52.1L37.4 53.0L37.1 54.1L36.8 55.2L36.5 56.3L36.3 57.4L35.9 58.5L35.6 59.5L35.3 60.5L35.0 61.6L34.6 62.5L34.3 63.4L34.0 64.5L33.6 65.4L33.2 66.5L32.9 67.4L32.5 68.3L32.1 69.2L31.6 70.1L31.2 70.9L30.7 71.8L30.2 72.6L29.7 73.4L29.1 74.1L28.5 74.7L27.8 75.3L27.0 75.8L26.1 76.3L25.0 76.6L23.7 76.6L22.7 76.2L21.9 75.8L21.0 75.4L20.1 75.0L19.3 74.6L18.5 74.0L17.8 73.4L17.3 72.7L16.8 71.9L16.3 71.2L15.9 70.3L15.4 69.5L15.0 68.6L14.6 67.7L14.2 66.8L14.0 66.3" fill="none" stroke="#2a2a28" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-        <path id="g2" d="M44.1 18.3L43.8 17.4L43.1 16.7L42.5 15.9L41.8 15.4L41.1 14.8L40.3 14.4L39.3 14.1L38.1 14.0L36.9 14.0L35.8 14.3L34.7 14.6L33.9 15.0L33.0 15.5L32.2 16.0L31.5 16.5L30.7 17.1L30.0 17.7L29.3 18.3L28.6 18.9L28.0 19.6L27.4 20.3L26.7 21.0L26.1 21.7L25.5 22.3L25.0 23.1L24.4 23.8L23.8 24.6L23.3 25.5L22.8 26.3L22.4 27.2L21.9 28.0L21.5 28.9L21.1 29.8L20.8 30.9L20.5 31.8L20.3 32.9L20.0 33.9L19.8 35.0L19.7 36.1L19.5 37.2L19.4 38.4L19.5 39.6L19.8 40.7L20.2 41.6L20.7 42.5L21.3 43.1L22.0 43.7L23.0 44.1L24.1 44.3L25.4 44.4L26.5 44.3L27.7 44.1L28.6 43.8L29.5 43.4L30.5 42.9L31.4 42.5L32.2 41.9L33.0 41.3L33.7 40.7L34.4 40.0L35.2 39.4L35.9 38.8L36.6 38.3L37.3 37.7L38.0 37.0L38.6 36.3L39.3 35.5L39.8 34.8L40.4 34.0L40.9 33.3L41.4 32.5L41.9 31.7L42.3 30.8L42.8 30.0L43.3 29.1L43.7 28.3L44.1 27.4L44.5 26.5L44.8 25.5L44.3 24.7L44.9 25.3L44.6 26.3L44.2 27.2L43.8 28.0L43.4 28.9L42.9 29.7L42.5 30.6L42.1 31.5L41.9 32.5L41.6 33.6L41.4 34.7L41.1 35.8L40.9 36.9L40.7 38.0L40.5 39.1L40.4 40.2L40.5 41.4L40.4 42.5L40.1 43.5L39.8 44.6L39.5 45.7L39.1 46.8L38.8 47.8L38.5 48.9L38.2 49.9L38.0 51.0L37.7 52.1L37.4 53.0L37.1 54.1L36.8 55.2L36.5 56.3L36.3 57.4L35.9 58.5L35.6 59.5L35.3 60.5L35.0 61.6L34.6 62.5L34.3 63.4L34.0 64.5L33.6 65.4L33.2 66.5L32.9 67.4L32.5 68.3L32.1 69.2L31.6 70.1L31.2 70.9L30.7 71.8L30.2 72.6L29.7 73.4L29.1 74.1L28.5 74.7L27.8 75.3L27.0 75.8L26.1 76.3L25.0 76.6L23.7 76.6L22.7 76.2L21.9 75.8L21.0 75.4L20.1 75.0L19.3 74.6L18.5 74.0L17.8 73.4L17.3 72.7L16.8 71.9L16.3 71.2L15.9 70.3L15.4 69.5L15.0 68.6L14.6 67.7L14.2 66.8L14.0 66.3" fill="none" stroke="#2a2a28" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" opacity=".14"/>
-      </svg></div>
-      <div class="measure" id="mPage"><span id="mPageL">page</span></div>
-      <div class="measure" id="mPanel"><span>13%</span></div>
-      <div class="touch" id="touch"></div>
-    </div></div>
-
-    <div class="side">
-      <div class="card meter">
-        <div class="label mono">kit/measure.cjs · iPad, landscape</div>
-        <div class="row"><span>the page you write on</span><b id="vPage">0%</b><div class="track"><div class="fill" id="fPage" style="background:var(--good)"></div></div></div>
-        <div class="row"><span>settings changed once a session</span><b id="vSet">0%</b><div class="track"><div class="fill" id="fSet" style="background:var(--bad)"></div></div></div>
-        <div id="verdict"></div>
-      </div>
-      <div class="card quote" id="quote"><q>why do I have these big tools … what does it serve?</q><br><span class="label">the owner, looking at the first version</span></div>
-      <div class="card probe" id="probe">
-        <div class="label mono">kit/probe.cjs · tap every control</div>
-        <div>tap <b>g</b> in the alphabet at the head of the page: the model letter writes itself on the row, in the app's own hand.</div>
-        <div><span class="tag good">the control is a piece of the subject</span></div>
-      </div>
-      <div class="rule" id="rule">A control earns its space by how often it is used. Pen, guide and size went behind More; the page went from 58% to 72%.</div>
-    </div>
-  </div>
-</div>
-<script type="module">
-import { play, seg, mix, ease, spring } from "../_shared/demo.js";
-const $ = (id) => document.getElementById(id);
-const SCREEN = 692 * 512;
-const before = { x: 145, y: 70, w: 500, h: 411 }, after = { x: 26, y: 76, w: 640, h: 399 };
-
-// the copybook: an alphabet heading, then rows with a dotted x-height and a baseline
-const letters = "abcdefghij".split("");
-letters.forEach((c, i) => { const t = document.createElementNS("http://www.w3.org/2000/svg", "text"); t.setAttribute("x", 56 + i * 56); t.setAttribute("y", 44); t.setAttribute("text-anchor", "middle"); t.textContent = c; $("abc").appendChild(t); });
-const G_X = 56 + 6 * 56; // where g sits in the heading
-for (let r = 0; r < 3; r++) {
-  const base = 150 + r * 100;
-  $("rules").insertAdjacentHTML("beforeend", `<line x1="30" x2="610" y1="${base}" y2="${base}" stroke-width="1.4"/><line x1="30" x2="610" y1="${base - 30}" y2="${base - 30}" stroke-dasharray="3 5"/>`);
-}
-// the model g on the first row: glyph units 14..44 are the x-height bowl, 44 its baseline
-const k = 30 / 30;
-for (const id of ["g", "g2"]) $(id).setAttribute("transform", `translate(${70 - 14 * k} ${150 - 44 * k}) scale(${k})`);
-$("g2").setAttribute("transform", `translate(${150 - 14 * k} ${150 - 44 * k}) scale(${k})`);
-
-const pop = spring({ stiffness: 420, damping: 24 });
-const box = (el, r) => Object.assign(el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
-const lerpBox = (a, b, p) => ({ x: mix(a.x, b.x, p), y: mix(a.y, b.y, p), w: mix(a.w, b.w, p), h: mix(a.h, b.h, p) });
-const pct = (r) => Math.round((r.w * r.h) / SCREEN * 100);
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../_shared/demo.css"><style>
+.q { --h: 8; --c: 0.14; }
+.ipad { position: absolute; left: 556px; top: 214px; width: 572px; height: 420px; border-radius: 28px; background: var(--ink); box-shadow: 0 18px 30px -20px oklch(0 0 0 / .5); }
+.screen { position: absolute; left: 12px; top: 12px; width: 548px; height: 396px; border-radius: 18px; overflow: hidden; background: oklch(0.945 0.004 163); }
+.tb { position: absolute; left: 0; right: 0; top: 0; height: 30px; background: var(--card); box-shadow: inset 0 -1px 0 var(--hairline); }
+.more { position: absolute; right: 10px; top: 5px; height: 20px; padding: 0 9px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--hairline); font: 500 11px/20px var(--sans); color: var(--muted); background: var(--card); }
+.panel { position: absolute; left: 0; top: 30px; width: 76px; height: 366px; background: var(--card); box-shadow: inset -1px 0 0 var(--hairline); padding: 12px 9px; display: grid; gap: 7px; align-content: start; }
+.panel i { height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--hairline); }
+.panel i.gap { height: 6px; box-shadow: none; }
+.page { position: absolute; background: var(--card); border-radius: 4px; box-shadow: 0 3px 0 var(--hairline), 0 8px 14px -12px oklch(0 0 0 / .3); }
+.page svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.big { position: absolute; left: 72px; top: 300px; font: 600 128px/1 var(--display); letter-spacing: -0.05em; color: var(--ink); }
+.big small { display: block; margin-top: 18px; font: 400 24px/1.4 var(--sans); letter-spacing: 0; color: var(--muted); }
+</style></head><body><div class="q"><div class="lattice"></div>
+<div class="q-head"><div class="q-title">Give the page the <em>screen</em>.</div><div class="q-line">Settings you change once a session go behind More.</div></div>
+<div class="big"><span id="n">58%</span><small>of the iPad is the page<br>you write on</small></div>
+<div class="ipad"><div class="screen">
+  <div class="tb"><span class="more" id="more">More</span></div>
+  <div class="panel" id="panel"><i></i><i></i><i></i><i class="gap"></i><i></i><i></i><i></i><i class="gap"></i><i></i><i></i><i></i></div>
+  <div class="page" id="page"><svg viewBox="0 0 488 320" preserveAspectRatio="xMidYMid meet">
+    <g stroke="oklch(0.885 0.012 163)"><line x1="28" x2="460" y1="100" y2="100" stroke-width="1.3"/><line x1="28" x2="460" y1="76" y2="76" stroke-dasharray="3 5"/>
+    <line x1="28" x2="460" y1="184" y2="184" stroke-width="1.3"/><line x1="28" x2="460" y1="160" y2="160" stroke-dasharray="3 5"/>
+    <line x1="28" x2="460" y1="268" y2="268" stroke-width="1.3"/><line x1="28" x2="460" y1="244" y2="244" stroke-dasharray="3 5"/></g>
+    <path id="g" d="M44.1 18.3L43.8 17.4L43.1 16.7L42.5 15.9L41.8 15.4L41.1 14.8L40.3 14.4L39.3 14.1L38.1 14.0L36.9 14.0L35.8 14.3L34.7 14.6L33.9 15.0L33.0 15.5L32.2 16.0L31.5 16.5L30.7 17.1L30.0 17.7L29.3 18.3L28.6 18.9L28.0 19.6L27.4 20.3L26.7 21.0L26.1 21.7L25.5 22.3L25.0 23.1L24.4 23.8L23.8 24.6L23.3 25.5L22.8 26.3L22.4 27.2L21.9 28.0L21.5 28.9L21.1 29.8L20.8 30.9L20.5 31.8L20.3 32.9L20.0 33.9L19.8 35.0L19.7 36.1L19.5 37.2L19.4 38.4L19.5 39.6L19.8 40.7L20.2 41.6L20.7 42.5L21.3 43.1L22.0 43.7L23.0 44.1L24.1 44.3L25.4 44.4L26.5 44.3L27.7 44.1L28.6 43.8L29.5 43.4L30.5 42.9L31.4 42.5L32.2 41.9L33.0 41.3L33.7 40.7L34.4 40.0L35.2 39.4L35.9 38.8L36.6 38.3L37.3 37.7L38.0 37.0L38.6 36.3L39.3 35.5L39.8 34.8L40.4 34.0L40.9 33.3L41.4 32.5L41.9 31.7L42.3 30.8L42.8 30.0L43.3 29.1L43.7 28.3L44.1 27.4L44.5 26.5L44.8 25.5L44.3 24.7L44.9 25.3L44.6 26.3L44.2 27.2L43.8 28.0L43.4 28.9L42.9 29.7L42.5 30.6L42.1 31.5L41.9 32.5L41.6 33.6L41.4 34.7L41.1 35.8L40.9 36.9L40.7 38.0L40.5 39.1L40.4 40.2L40.5 41.4L40.4 42.5L40.1 43.5L39.8 44.6L39.5 45.7L39.1 46.8L38.8 47.8L38.5 48.9L38.2 49.9L38.0 51.0L37.7 52.1L37.4 53.0L37.1 54.1L36.8 55.2L36.5 56.3L36.3 57.4L35.9 58.5L35.6 59.5L35.3 60.5L35.0 61.6L34.6 62.5L34.3 63.4L34.0 64.5L33.6 65.4L33.2 66.5L32.9 67.4L32.5 68.3L32.1 69.2L31.6 70.1L31.2 70.9L30.7 71.8L30.2 72.6L29.7 73.4L29.1 74.1L28.5 74.7L27.8 75.3L27.0 75.8L26.1 76.3L25.0 76.6L23.7 76.6L22.7 76.2L21.9 75.8L21.0 75.4L20.1 75.0L19.3 74.6L18.5 74.0L17.8 73.4L17.3 72.7L16.8 71.9L16.3 71.2L15.9 70.3L15.4 69.5L15.0 68.6L14.6 67.7L14.2 66.8L14.0 66.3" transform="translate(36 58) scale(.9)" fill="none" stroke="oklch(0.235 0.012 163)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+  </svg></div>
+</div></div>
+</div><script type="module">
+import { play, seg, mix, ease } from "../_shared/demo.js";
+const A = 548 * 396, before = { x: 117, y: 48, w: 390, h: 324 }, after = { x: 30, y: 52, w: 488, h: 320 };
 function render(t) {
-  const fill1 = ease.out(seg(t, 500, 900));
-  const move = ease.inOut(seg(t, 3600, 1100));
-  const page = lerpBox(before, after, move);
-  box($("page"), page);
-  // the settings margin slides off; More takes its place in the toolbar
-  $("panel").style.transform = `translateX(${-110 * move}px)`;
-  $("more").style.opacity = seg(t, 4300, 400);
-  // dashed measure boxes, as kit/measure.cjs draws them
-  box($("mPage"), { x: page.x - 3, y: page.y - 3, w: page.w + 6, h: page.h + 6 });
-  $("mPage").style.opacity = fill1 * (1 - seg(t, 5200, 400));
-  $("mPageL").textContent = pct(page) + "%";
-  box($("mPanel"), { x: 2 - 110 * move, y: 42, w: 94, h: 468 });
-  $("mPanel").style.opacity = fill1 * (1 - move);
-  // the meter on the right
-  const vp = move > 0 ? pct(page) : Math.round(58 * fill1), vs = Math.round(mix(13 * fill1, 0, move));
-  $("vPage").textContent = vp + "%"; $("fPage").style.width = vp + "%";
-  $("vSet").textContent = vs + "%"; $("fSet").style.width = vs + "%";
-  const bad = seg(t, 1500, 300) * (1 - seg(t, 3600, 300)), good = seg(t, 4800, 300);
-  $("verdict").innerHTML = good > 0 ? '<span class="tag good">the page: 72%, settings one tap away</span>' : '<span class="tag bad">13% of the screen for settings used once a session</span>';
-  $("verdict").style.opacity = Math.max(bad, good);
-  const q = ease.out(seg(t, 2000, 500)) * (1 - seg(t, 5600, 400));
-  $("quote").style.opacity = q; $("quote").style.transform = `translateY(${(1 - q) * 6}px)`;
-  // a finger taps g in the alphabet; g gets the red pencil ring and writes itself on the row
-  const sx = page.w / 640, sy = page.h / 399, s = Math.min(sx, sy), ox = page.x + (page.w - 640 * s) / 2, oy = page.y + (page.h - 399 * s) / 2;
-  const tapT = 6600, tx = ox + G_X * s, ty = oy + 36 * s;
-  const reach = ease.inOut(seg(t, 5700, 800));
-  const touch = $("touch");
-  touch.style.left = mix(tx + 140, tx, reach) + "px"; touch.style.top = mix(ty + 210, ty, reach) + "px";
-  touch.style.opacity = seg(t, 5700, 200) * (1 - seg(t, tapT + 250, 250));
-  touch.style.transform = `scale(${t > tapT && t < tapT + 180 ? 0.8 : 1})`;
-  const ring = $("ring"); ring.setAttribute("cx", G_X); ring.setAttribute("cy", 36);
-  ring.setAttribute("opacity", t > tapT ? 1 : 0); ring.setAttribute("r", 19 * (t > tapT ? Math.min(1.05, 0.6 + 0.4 * pop(t - tapT)) : 0.6));
-  $("g").setAttribute("stroke-dashoffset", 1 - ease.inOut(seg(t, tapT + 300, 1400)));
-  $("g2").setAttribute("opacity", 0.14 * seg(t, tapT + 1700, 400));
-  const pr = ease.out(seg(t, 6000, 500));
-  $("probe").style.opacity = pr; $("probe").style.transform = `translateY(${(1 - pr) * 6}px)`;
-  $("probe").style.marginTop = (-mix(0, 130, seg(t, 5600, 500))) + "px";
-  const rl = ease.out(seg(t, 8600, 500));
-  $("rule").style.opacity = rl;
+  const p = ease.inOut(seg(t, 1500, 1300));
+  const r = { x: mix(before.x, after.x, p), y: mix(before.y, after.y, p), w: mix(before.w, after.w, p), h: mix(before.h, after.h, p) };
+  Object.assign(document.getElementById("page").style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+  document.getElementById("panel").style.transform = "translateX(" + (-84 * p) + "px)";
+  document.getElementById("more").style.opacity = ease.out(seg(t, 2400, 400));
+  document.getElementById("n").textContent = Math.round((r.w * r.h) / A * 100) + "%";
+  document.getElementById("n").style.color = p >= 1 ? "var(--ink-h)" : "var(--ink)";
+  document.getElementById("g").setAttribute("stroke-dashoffset", 1 - ease.inOut(seg(t, 3400, 1500)));
 }
-
-play({ duration: 11500, poster: 10600, render });
-</script>
-</body>
-</html>
+play({ duration: 7500, poster: 6900, render });
+</script></body></html>

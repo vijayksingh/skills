@@ -1,114 +1,30 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>lesson-pipeline demo</title>
-<link rel="stylesheet" href="../_shared/demo.css">
-<style>
-  .stage { padding: 0; }
-  svg.wire { position: absolute; inset: 0; width: 1200px; height: 619px; overflow: visible; }
-  .node { position: absolute; width: 150px; margin-left: -75px; display: grid; justify-items: center; gap: 10px; text-align: center; }
-  .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1.5px solid var(--rule-strong);
-         font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
-  .node.done .dot { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .node.on .dot { border-color: var(--signal); color: var(--signal); box-shadow: 0 0 0 6px var(--signal-soft); }
-  .node.critic .dot { border-style: dashed; }
-  .name { font-size: 14px; font-weight: 600; }
-  .role { font-size: 12px; color: var(--ink-3); margin-top: -6px; }
-  .out { width: 150px; min-height: 104px; padding: 10px 12px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); text-align: left; }
-  .out b { display: block; font-size: 11px; color: var(--ink-3); font-weight: 500; margin-bottom: 3px; }
-  .token { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 5px rgba(217,72,15,.18); }
-  .looplabel { position: absolute; font-size: 12px; color: var(--ink-3); transform: translateX(-50%); white-space: nowrap; }
-  .commit { position: absolute; right: 32px; bottom: 40px; }
-  .note { position: absolute; left: 32px; bottom: 44px; font-size: var(--t-xs); color: var(--ink-3); }
-</style>
-</head>
-<body>
-<div class="frame">
-  <div class="bar"><span><b>lesson-pipeline</b> &nbsp;·&nbsp; <span class="mono">/lesson-pipeline "Floyd's cycle detection"</span></span><span>example run</span></div>
-  <div class="stage" id="stage">
-    <svg class="wire" id="wire"></svg>
-    <div class="note">The critic is a separate agent that never wrote the code it grades.</div>
-    <span class="tag good commit" id="commit">committed</span>
-  </div>
-</div>
-<script type="module">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../_shared/demo.css"><style>
+.q { --h: 292; --c: 0.14; }
+.st { position: absolute; top: 330px; width: 128px; height: 64px; margin-left: -64px; display: grid; place-items: center; font: 500 20px var(--sans); color: var(--muted); }
+.st.done { color: #fff; }
+svg { position: absolute; left: 0; top: 0; }
+.note { position: absolute; top: 236px; width: 300px; margin-left: -150px; text-align: center; font: 400 17px var(--mono); color: var(--ink-h); opacity: 0; }
+</style></head><body><div class="q"><div class="lattice"></div>
+<div class="q-head"><div class="q-title">Concept to <em>commit</em>.</div><div class="q-line">Seven agents in a row. The critic never wrote the code it grades.</div></div>
+<svg width="1200" height="675"><path id="arc" fill="none" stroke="var(--fill)" stroke-width="2.5" stroke-dasharray="6 7" opacity="0"/></svg>
+<div id="stops"></div><div class="note" id="note">sent back once</div>
+<div class="pill" id="ro" style="position:absolute;left:72px;top:500px"></div>
+</div><script type="module">
 import { play, seg, mix, ease } from "../_shared/demo.js";
-
-const stages = [
-  ["concept", "concept-analyst", "Stage 0", "click moment, emotional arc, 5 topic evals"],
-  ["design", "lesson-designer", "Stage 1", "Guided Sequence; 2 simpler options failed the deletion test"],
-  ["build", "lesson-implementer", "Stage 2", "component, MDX, SFX, storyboard"],
-  ["critique", "brutal-critique", "Stage 3", ""],
-  ["polish", "lesson-polisher", "Stage 4", "3 banked fixes applied"],
-  ["verify", "lesson-verifier", "Stage 5", "tsc passes, topic evals 5/5"],
-  ["learn", "lesson-learnings", "Stage 6", "2 anti-patterns added to CLAUDE.md"],
-];
-const Y = 236, X0 = 112, DX = (1200 - 2 * X0) / 6;
-const sx = (i) => X0 + i * DX;
-const stage = document.getElementById("stage");
-const nodes = stages.map(([key, name, role, out], i) => {
-  const el = document.createElement("div");
-  el.className = "node" + (key === "critique" ? " critic" : "");
-  el.style.left = `${sx(i)}px`; el.style.top = `${Y - 23}px`;
-  el.innerHTML = `<div class="dot">${i}</div><div class="name">${name}</div><div class="role">${role}</div><div class="card out"><b>output</b><span>${out}</span></div>`;
-  stage.appendChild(el); return el;
-});
-const wire = document.getElementById("wire");
-const loopPath = `M ${sx(4)} ${Y} C ${sx(4) - 10} ${Y - 130}, ${sx(3) + 10} ${Y - 130}, ${sx(3)} ${Y}`;
-wire.innerHTML = `
-  <line x1="${sx(0)}" y1="${Y}" x2="${sx(6)}" y2="${Y}" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <line id="done" x1="${sx(0)}" y1="${Y}" x2="${sx(0)}" y2="${Y}" stroke="var(--ink)" stroke-width="2"/>
-  <path id="loop" d="${loopPath}" fill="none" stroke="var(--signal)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-const loop = document.getElementById("loop"), doneLine = document.getElementById("done");
-const loopLabel = document.createElement("div");
-loopLabel.className = "looplabel"; loopLabel.textContent = "re-critique after fixes";
-loopLabel.style.left = `${(sx(3) + sx(4)) / 2}px`; loopLabel.style.top = `${Y - 124}px`;
-stage.appendChild(loopLabel);
-const token = document.createElement("div"); token.className = "token"; stage.appendChild(token);
-
-// [time, position]: position is a stage index, or "loop:p" along the arc from polish back to critique.
-const keys = [[0, 0], [600, 0], [1300, 1], [2300, 1], [3000, 2], [4000, 2], [4700, 3], [5900, 3], [6600, 4], [7500, 4], [8300, "loop"], [9300, 3], [10000, 5], [10900, 5], [11500, 6], [14000, 6]];
-const posAt = (t) => {
-  for (let k = 1; k < keys.length; k++) {
-    const [t1, b] = keys[k], [t0, a] = keys[k - 1];
-    if (t > t1) continue;
-    const p = ease.inOut(seg(t, t0, t1 - t0));
-    if (b === "loop" || a === "loop") {
-      const len = loop.getTotalLength();
-      if (b === "loop") { const pt = loop.getPointAtLength(p * len); return { x: pt.x, y: pt.y, idx: 4 }; }
-      return { x: sx(3), y: Y, idx: 3 };
-    }
-    return { x: mix(sx(a), sx(b), p), y: Y, idx: p > 0.98 ? b : a };
-  }
-  return { x: sx(6), y: Y, idx: 6 };
-};
-const arrive = [600, 2300, 4000, 5900, 7500, 10900, 12100];
-
+const names = ["concept", "design", "build", "critique", "polish", "verify", "commit"];
+const X = (i) => 140 + i * 153, stops = document.getElementById("stops");
+const els = names.map((n, i) => { const el = document.createElement("div"); el.className = "st paper"; el.style.left = X(i) + "px"; el.textContent = n; stops.appendChild(el); return el; });
+document.getElementById("arc").setAttribute("d", "M" + X(3) + " 326 Q " + (X(2) + X(3)) / 2 + " 250 " + X(2) + " 326");
+document.getElementById("note").style.left = (X(2) + X(3)) / 2 + "px";
+// visit order with times: 0 1 2 3, back to 2, then 3 4 5 6
+const visits = [[0, 500], [1, 1100], [2, 1700], [3, 2300], [2, 3400], [3, 4300], [4, 4900], [5, 5500], [6, 6100]];
 function render(t) {
-  const pos = posAt(t);
-  token.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-  token.style.opacity = t < 12600 ? 1 : 1 - seg(t, 12600, 300);
-  const reached = Math.max(0, ...keys.filter(([k, v]) => k <= t && typeof v === "number").map(([, v]) => v));
-  doneLine.setAttribute("x2", Math.max(sx(0), Math.min(pos.y === Y ? pos.x : sx(reached), sx(6))));
-  nodes.forEach((n, i) => {
-    const out = n.querySelector(".out");
-    const shown = t >= arrive[i];
-    const isOn = Math.abs(pos.x - sx(i)) < 4 && pos.y === Y && t < 12600;
-    n.className = "node" + (i === 3 ? " critic" : "") + (isOn ? " on" : shown ? " done" : "");
-    out.style.opacity = shown ? ease.out(seg(t, arrive[i], 300)) : 0.0;
-    out.style.transform = `translateY(${shown ? (1 - ease.out(seg(t, arrive[i], 300))) * 6 : 6}px)`;
-  });
-  // the critic's verdict changes after the loop
-  const crit = nodes[3].querySelector(".out span");
-  crit.innerHTML = t < 9300 ? '<span class="tag bad">ITERATE 33/50</span><br>2 storyboard fictions' : '<span class="tag good">SHIP 42/50</span><br>fixes verified';
-  const lp = ease.out(seg(t, 6000, 500));
-  loop.style.opacity = lp; loopLabel.style.opacity = lp;
-  const c = document.getElementById("commit");
-  c.style.opacity = ease.out(seg(t, 12500, 300));
+  const seen = visits.filter(([, at]) => t >= at), cur = seen.at(-1);
+  els.forEach((el, i) => { const lit = seen.some(([k, at]) => k === i) && !(t >= 3400 && t < 4300 && i === 3);
+    el.className = "st " + (cur && cur[0] === i ? "slab done" : lit ? "slab done" : "paper"); el.style.opacity = lit || (cur && cur[0] === i) ? 1 : 0.9;
+    el.style.filter = cur && cur[0] !== i && lit ? "saturate(.55) brightness(1.08)" : ""; });
+  const back = t >= 3200; document.getElementById("arc").setAttribute("opacity", back ? 0.9 : 0); document.getElementById("note").style.opacity = ease.out(seg(t, 3200, 400));
+  const ro = document.getElementById("ro"); ro.textContent = t >= 6100 ? "ship 42/50 · committed" : t >= 3400 && t < 4300 ? "critique: iterate 33/50" : cur ? "stage " + (names.indexOf(names[cur[0]]) + 1) + " of 7" : "stage 1 of 7";
 }
-
-play({ duration: 14000, poster: 13500, render });
-</script>
-</body>
-</html>
+play({ duration: 8500, poster: 7800, render });
+</script></body></html>

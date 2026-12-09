@@ -33,7 +33,7 @@ const CHROME = [
 ].find((p) => p && existsSync(p));
 if (!CHROME) throw new Error("Chrome not found; set CHROME=/path/to/chrome");
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webp": "image/webp", ".gif": "image/gif" };
 const server = createServer((req, res) => {
   const path = join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!path.startsWith(root) || !existsSync(path) || statSync(path).isDirectory()) { res.writeHead(404).end(); return; }
