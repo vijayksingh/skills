@@ -13,8 +13,8 @@ They skipped the check every time, so here the check is a tool.
 ## What's in it
 
 - [`SKILL.md`](SKILL.md): when it applies, the eight rules, and what to do when someone says the laptop is leaking.
-- [`kit/heavy`](kit/heavy): the guard. `heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] -- <command>`
-  - waits for room (3 GB of memory and 5 GB of disk by default) and caps parallel builds at 2 jobs;
+- [`kit/heavy`](kit/heavy): the guard. `heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] [--swap GB] -- <command>`
+  - waits for room (3 GB of memory, 5 GB of disk and swap under 8 GB by default) and caps parallel builds at 2 jobs;
   - watches the job's whole process tree every 2 seconds, compressed memory included, and stops that tree past its
     cap (4 GB by default);
   - gives the job a private temp folder and removes it when the job ends, failed or not;
@@ -42,6 +42,7 @@ The second command replaces an existing `~/.cargo/config.toml`; merge the `[buil
 
 ## How it was checked
 
-A job that kept allocating 100 MB at a time, run with `--cap 1`, was stopped at 1.8 GB with exit 71, and its temp folder
-was gone afterwards. The guard is macOS-only: it reads `vm_stat`, `df -g` and `top`'s compressed-memory column. For a
+A job whose child process kept allocating 100 MB at a time, run with `--cap 1`, was stopped at 1.7 GB with exit 71, and
+its temp folder was gone afterwards. (The first version measured a multi-process job as 0 MB, so its cap never fired; an
+audit caught it.) The guard is macOS-only: it reads `vm_stat`, `df -g` and `top`'s compressed-memory column. For a
 Linux server with a memory budget per job, see `kit/heavy.sh` in [colab-gpu-runs](../colab-gpu-runs).

@@ -7,21 +7,23 @@
 #   --disk GB  disk that must be free before it starts                                  (default 5)
 #   --cap GB   the job's whole process tree may use at most this (resident + compressed) (default 4)
 #   --wait MIN wait this long for room before giving up                                  (default 10)
+#   --swap GB  wait while swap in use is at or above this                                (default 8)
 #
 # It waits for room, runs the command with parallel builds capped (CARGO_BUILD_JOBS=2, MAKEFLAGS=-j2), watches the
 # whole process tree every 2 s and kills that tree (its own processes only) if it passes the cap, and gives the job a
 # private temp folder that is removed when it ends, failed or not. Exit code: the job's, or 70 for no room, 71 for over
 # the cap. Why: on 2026-12-09 a leaking film rig reached 8 GB, a cargo build with 8 jobs reached 13 GB, and 335
 # leftover test folders filled the disk; the rules said "check first" and were skipped. This makes the check the path.
-MEM=3; DISK=5; CAP=4; WAIT=10
+MEM=3; DISK=5; CAP=4; WAIT=10; SWAP=8
 while [ $# -gt 0 ]; do
   case "$1" in
-    --mem) MEM=$2; shift 2;; --disk) DISK=$2; shift 2;; --cap) CAP=$2; shift 2;; --wait) WAIT=$2; shift 2;;
+    --mem) MEM=$2; shift 2;; --disk) DISK=$2; shift 2;; --cap) CAP=$2; shift 2;; --wait) WAIT=$2; shift 2;; --swap) SWAP=$2; shift 2;;
     --) shift; break;; *) break;;
   esac
 done
-[ $# -gt 0 ] || { echo "usage: heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] -- <command...>" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] [--swap GB] -- <command...>" >&2; exit 2; }
 
+swap_gb() { sysctl -n vm.swapusage | awk '{ for (i=1;i<=NF;i++) if ($i=="used") { v=$(i+2); sub("M","",v); printf "%.1f", v/1024 } }'; }
 free_gb() {  # free + inactive + purgeable + speculative pages, in GB
   vm_stat | awk -v ps="$(pagesize)" '/Pages (free|inactive|purgeable|speculative)/ { gsub("\\.","",$NF); n += $NF } END { printf "%.1f", n*ps/1073741824 }'
 }
@@ -30,8 +32,10 @@ disk_gb() { df -g / | awk 'NR==2 { print $4 }'; }
 deadline=$(( $(date +%s) + WAIT*60 )); said=
 while :; do
   m=$(free_gb); d=$(disk_gb)
-  awk -v m="$m" -v d="$d" -v M="$MEM" -v D="$DISK" 'BEGIN { exit !(m >= M && d >= D) }' && break
-  [ -z "$said" ] && { echo "heavy: waiting for room (memory ${m} GB of ${MEM} needed, disk ${d} GB of ${DISK} needed)" >&2; said=1; }
+  w=$(swap_gb)
+  # swap above 8 GB means the laptop is already paging: free memory alone overstates the room (audit 2026-12-09)
+  awk -v m="$m" -v d="$d" -v w="$w" -v M="$MEM" -v D="$DISK" -v S="$SWAP" 'BEGIN { exit !(m >= M && d >= D && w < S) }' && break
+  [ -z "$said" ] && { echo "heavy: waiting for room (memory ${m} GB of ${MEM} needed, disk ${d} GB of ${DISK} needed, swap ${w} GB of ${SWAP} allowed)" >&2; said=1; }
   [ "$(date +%s)" -ge "$deadline" ] && {
     echo "heavy: no room after ${WAIT} min (memory ${m} GB, disk ${d} GB). Top users:" >&2
     top -l 1 -o mem -n 6 -stats pid,command,mem,cmprs | tail -6 >&2
@@ -58,7 +62,8 @@ tree() {  # the job and all its descendants
   while kill -0 "$JOB" 2>/dev/null; do
     pids=$(tree "$JOB" | tr '\n' ',' | sed 's/,$//')
     # resident + compressed, from top's MEM column (it counts compressed memory, which ps does not)
-    kb=$(top -l 1 -pid "$(echo "$pids" | sed 's/,/ -pid /g')" -stats mem 2>/dev/null | awk 'NR>1 && $1 ~ /[0-9]/ {
+    # one -pid flag per process, unquoted: quoted, the ids arrive as one argument and top prints nothing (audit 2026-12-09)
+    kb=$(top -l 1 $(echo "$pids" | sed 's/^/-pid /; s/,/ -pid /g') -stats mem 2>/dev/null | awk 'NR>1 && $1 ~ /[0-9]/ {
           v=$1; u=substr(v,length(v)); n=v+0; if (u=="G") n*=1048576; else if (u=="M") n*=1024; else if (u=="B") n/=1024; t+=n }
           END { printf "%d", t }')
     if [ "${kb:-0}" -gt "$capkb" ]; then

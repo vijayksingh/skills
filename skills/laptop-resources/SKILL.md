@@ -16,8 +16,8 @@ the check was skipped every time. So the check is a tool here, not a reminder.
 ## The rules
 
 1. **Heavy work goes through `kit/heavy`** (install it on your PATH, for example `~/.local/bin/heavy`).
-   `heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] -- <command>`
-   It waits until there is room (default 3 GB of free memory, 5 GB of free disk), caps parallel builds at 2 jobs,
+   `heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] [--swap GB] -- <command>`
+   It waits until there is room (default 3 GB of free memory, 5 GB of free disk, and swap under 8 GB), caps parallel builds at 2 jobs,
    watches the job's whole process tree (compressed memory included) and stops that tree past its cap (default
    4 GB), and gives the job a private temp folder that is removed afterwards, failed or not. Exit 70 means no room;
    71 means it went over the cap, which is a fault to find, not a number to raise.
