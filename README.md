@@ -25,6 +25,7 @@ npx skills add vijayksingh/skills
 
 <table>
 <tr><td width="50%" valign="top"><a href="skills/coding-craftsman"><img src="assets/coding-craftsman.webp" alt="coding-craftsman demo"></a><br><b><a href="skills/coding-craftsman">coding-craftsman</a></b><br>Plans, reviews and refactors that name the rule behind each comment.</td><td width="50%" valign="top"><a href="skills/colab-gpu-runs"><img src="assets/colab-gpu-runs.webp" alt="colab-gpu-runs demo"></a><br><b><a href="skills/colab-gpu-runs">colab-gpu-runs</a></b><br>Paid Colab GPU runs that survive a sleeping laptop, failed uploads and hung commands.</td></tr>
+<tr><td width="50%" valign="top"><a href="skills/laptop-resources"><img src="assets/laptop-resources.webp" alt="laptop-resources demo"></a><br><b><a href="skills/laptop-resources">laptop-resources</a></b><br>Heavy builds, tests and render rigs on a 16 GB Mac, through a guard that waits for room and stops leaks.</td><td width="50%"></td></tr>
 </table>
 
 ## Install

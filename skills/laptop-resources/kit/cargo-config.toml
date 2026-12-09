@@ -1,0 +1,4 @@
+# ~/.cargo/config.toml for a 16 GB laptop: an 8-job release build took about 13 GB.
+# Two jobs at most, everywhere. Override for one build with CARGO_BUILD_JOBS=n, or build on a bigger machine.
+[build]
+jobs = 2

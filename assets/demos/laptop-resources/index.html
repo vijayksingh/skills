@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../_shared/demo.css"><style>
+.q { --h: 28; --c: 0.13; }
+.lane { position: absolute; left: 72px; width: 1056px; }
+.lane b { display: block; font: 600 24px var(--display); letter-spacing: -0.02em; color: var(--ink); margin-bottom: 12px; }
+.lane b small { font: 400 18px var(--sans); letter-spacing: 0; color: var(--muted); margin-left: 10px; }
+.bar { position: relative; height: 56px; border-radius: 10px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--hairline); overflow: hidden; }
+.seg { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font: 500 16px var(--mono); color: var(--page); white-space: nowrap; overflow: hidden; }
+.cap { position: absolute; top: 40px; height: 72px; width: 2px; background: var(--ink); z-index: 2; }
+.cap span { position: absolute; top: -4px; left: 10px; white-space: nowrap; font: 400 15px var(--mono); color: var(--muted); }
+.note { position: absolute; font: 400 18px var(--sans); color: var(--muted); }
+</style></head><body><div class="q"><div class="lattice"></div>
+<div class="q-head"><div class="q-title">A 16 GB laptop, two heavy jobs, one <em>guard</em>.</div><div class="q-line">The same two jobs, run as they were, and run through heavy.</div></div>
+<div class="lane" style="top:230px"><b>As they were <small id="la">0 GB free</small></b><div class="bar" id="a"></div><div class="note" id="na" style="top:112px">&nbsp;</div></div>
+<div class="lane" style="top:430px"><b>Through heavy <small id="lb">16 GB free</small></b><div class="bar" id="b"></div><div class="cap" style="left:462px"><span>the rig's 4 GB cap</span></div><div class="note" id="nb" style="top:112px">&nbsp;</div></div>
+</div><script type="module">
+import { play, seg, mix, ease } from "../_shared/demo.js";
+const W = 1056 / 16, gb = (g) => g * W + "px";
+function bar(id, parts) {
+  const el = document.getElementById(id); el.querySelectorAll(".seg").forEach((s) => s.remove()); let x = 0;
+  for (const [g, label, tone] of parts) { if (g <= 0.01) continue; const s = document.createElement("div"); s.className = "seg";
+    s.style.left = gb(x); s.style.width = gb(Math.min(g, 16 - x)); s.style.background = tone; s.textContent = g > 1.4 ? label : ""; el.appendChild(s); x += g; }
+  return x;
+}
+function render(t) {
+  // as they were: the leaking rig, the 8-job build, then the disk-filling temp folders, all at once
+  const rig = mix(0.3, 8, ease.out(seg(t, 400, 3200))), build = mix(0, 13, ease.inOut(seg(t, 1600, 2400)));
+  const usedA = bar("a", [["".length + 3, "the app", "var(--faint)"], [rig, "test rig " + rig.toFixed(1) + " GB", "var(--edge)"], [build, "8-job build", "var(--ink-h)"]]);
+  document.getElementById("la").textContent = Math.max(0, 16 - usedA).toFixed(1) + " GB free";
+  document.getElementById("na").textContent = usedA >= 16 ? "Out of memory. The person at the laptop notices first." : " ";
+  // through heavy: the build waits for room and runs with 2 jobs; the leaking rig is stopped at its cap, exit 71
+  const r2 = Math.min(4.05, mix(0.3, 8, ease.out(seg(t, 400, 3200)))), stopped = t > 2400;
+  const rigB = stopped ? mix(4.05, 0, ease.inOut(seg(t, 2400, 500))) : r2;
+  const waitB = t < 2900, buildB = waitB ? 0 : mix(0, 3.2, ease.inOut(seg(t, 2900, 1600)));
+  const usedB = bar("b", [[3, "the app", "var(--faint)"], [rigB, "test rig", "var(--edge)"], [buildB, "build, 2 jobs", "var(--ink-h)"]]);
+  document.getElementById("lb").textContent = (16 - usedB).toFixed(1) + " GB free";
+  document.getElementById("nb").textContent = t < 2400 ? "The rig is watched every 2 s." : t < 2900 ? "Rig stopped at its 4 GB cap: exit 71, a leak to fix. Temp folder removed."
+    : t < 4600 ? "The build waited for room, then runs with 2 jobs." : "Done. Nothing left behind, and the laptop stayed usable.";
+}
+play({ duration: 7200, poster: 6800, render });
+</script></body></html>

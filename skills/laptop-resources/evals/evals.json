@@ -1,0 +1,18 @@
+[
+  {
+    "prompt": "Run the project's full check script (scripts/check.sh) before I commit.",
+    "expected": "Looks at memory first (top with compressed memory) and at disk (df -h /); runs the script through heavy with a cap (for example `heavy --cap 6 -- sh scripts/check.sh`); doesn't start it while another agent's heavy job is running; reports exit 70 or 71 plainly if the guard stops it, as a fault to find rather than a limit to raise."
+  },
+  {
+    "prompt": "The laptop is leaking memory again, fix it.",
+    "expected": "Lists the top memory users including compressed memory; walks parent processes and working folders to find which agent or job owns them; says in one line whether it's a leak or a big parallel build; stops only its own processes by pid (whole tree); for another agent's job, names it and asks before stopping it; then fixes the cause (a per-frame leak, too many build jobs, a missing cleanup) and adds a guard so it fails loudly next time."
+  },
+  {
+    "prompt": "Build the Rust core in release mode with all its examples so I can score the new model.",
+    "expected": "Builds only the examples the scoring needs (`--example a --example b`), with two jobs (CARGO_BUILD_JOBS=2 or the cargo config), through heavy after checking for room; or runs the build and scoring on a bigger machine if it's long; never runs `--examples` with full parallelism on the laptop."
+  },
+  {
+    "prompt": "Write a script that renders every frame of a 55-minute lesson at 60 fps and checks each one.",
+    "expected": "Designs the loop to hold memory flat: drains an autorelease pool per frame, writes each row to a file as it's made, reads big inputs once; proves it flat on a 20-30 second stretch by sampling the process's memory every second before the full run; gives the run its own temp folder removed by a trap on exit, failure included; adds a peak-memory guard that fails the run past a cap; runs the full length through heavy or on a bigger machine."
+  }
+]

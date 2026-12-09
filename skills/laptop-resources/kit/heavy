@@ -1,0 +1,78 @@
+#!/bin/sh
+# heavy: run a build, test suite, rig, render or data job on this 16 GB laptop without starving it.
+#
+#   heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] -- <command...>
+#
+#   --mem GB   memory that must be free (free + inactive + purgeable) before it starts   (default 3)
+#   --disk GB  disk that must be free before it starts                                  (default 5)
+#   --cap GB   the job's whole process tree may use at most this (resident + compressed) (default 4)
+#   --wait MIN wait this long for room before giving up                                  (default 10)
+#
+# It waits for room, runs the command with parallel builds capped (CARGO_BUILD_JOBS=2, MAKEFLAGS=-j2), watches the
+# whole process tree every 2 s and kills that tree (its own processes only) if it passes the cap, and gives the job a
+# private temp folder that is removed when it ends, failed or not. Exit code: the job's, or 70 for no room, 71 for over
+# the cap. Why: on 2026-12-09 a leaking film rig reached 8 GB, a cargo build with 8 jobs reached 13 GB, and 335
+# leftover test folders filled the disk; the rules said "check first" and were skipped. This makes the check the path.
+MEM=3; DISK=5; CAP=4; WAIT=10
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mem) MEM=$2; shift 2;; --disk) DISK=$2; shift 2;; --cap) CAP=$2; shift 2;; --wait) WAIT=$2; shift 2;;
+    --) shift; break;; *) break;;
+  esac
+done
+[ $# -gt 0 ] || { echo "usage: heavy [--mem GB] [--disk GB] [--cap GB] [--wait MIN] -- <command...>" >&2; exit 2; }
+
+free_gb() {  # free + inactive + purgeable + speculative pages, in GB
+  vm_stat | awk -v ps="$(pagesize)" '/Pages (free|inactive|purgeable|speculative)/ { gsub("\\.","",$NF); n += $NF } END { printf "%.1f", n*ps/1073741824 }'
+}
+disk_gb() { df -g / | awk 'NR==2 { print $4 }'; }
+
+deadline=$(( $(date +%s) + WAIT*60 )); said=
+while :; do
+  m=$(free_gb); d=$(disk_gb)
+  awk -v m="$m" -v d="$d" -v M="$MEM" -v D="$DISK" 'BEGIN { exit !(m >= M && d >= D) }' && break
+  [ -z "$said" ] && { echo "heavy: waiting for room (memory ${m} GB of ${MEM} needed, disk ${d} GB of ${DISK} needed)" >&2; said=1; }
+  [ "$(date +%s)" -ge "$deadline" ] && {
+    echo "heavy: no room after ${WAIT} min (memory ${m} GB, disk ${d} GB). Top users:" >&2
+    top -l 1 -o mem -n 6 -stats pid,command,mem,cmprs | tail -6 >&2
+    exit 70; }
+  sleep 15
+done
+
+export CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2
+JOBTMP=$(mktemp -d "${TMPDIR:-/tmp}/heavy.XXXXXX"); export TMPDIR="$JOBTMP/"
+cleanup() { [ -n "$WATCH" ] && kill "$WATCH" 2>/dev/null; rm -rf "$JOBTMP"; }
+trap cleanup EXIT INT TERM
+
+# the command in its own process group, so the tree can be found and stopped without touching anything else
+set -m
+"$@" &
+JOB=$!
+set +m
+
+tree() {  # the job and all its descendants
+  p="$1"; echo "$p"; for c in $(pgrep -P "$p"); do tree "$c"; done
+}
+(
+  capkb=$(( CAP * 1048576 ))
+  while kill -0 "$JOB" 2>/dev/null; do
+    pids=$(tree "$JOB" | tr '\n' ',' | sed 's/,$//')
+    # resident + compressed, from top's MEM column (it counts compressed memory, which ps does not)
+    kb=$(top -l 1 -pid "$(echo "$pids" | sed 's/,/ -pid /g')" -stats mem 2>/dev/null | awk 'NR>1 && $1 ~ /[0-9]/ {
+          v=$1; u=substr(v,length(v)); n=v+0; if (u=="G") n*=1048576; else if (u=="M") n*=1024; else if (u=="B") n/=1024; t+=n }
+          END { printf "%d", t }')
+    if [ "${kb:-0}" -gt "$capkb" ]; then
+      echo "heavy: the job's processes reached $((kb/1024)) MB, over the ${CAP} GB cap; stopping them" >&2
+      : > "$JOBTMP/.over"
+      for p in $(tree "$JOB"); do kill -TERM "$p" 2>/dev/null; done
+      sleep 3; for p in $(tree "$JOB"); do kill -KILL "$p" 2>/dev/null; done
+      exit
+    fi
+    sleep 2
+  done
+) &
+WATCH=$!
+
+wait "$JOB"; rc=$?
+[ -f "$JOBTMP/.over" ] && rc=71
+exit $rc
